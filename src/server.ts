@@ -1,10 +1,9 @@
-import { createApp } from "./app";
+import app from "./app";          
 import { connectMongo } from "./db/mongoose";
 import { env } from "./config/env";
 import { logger } from "./config/logger";
 
 async function bootstrap() {
-  const app = createApp();
   await connectMongo();
 
   app.listen(env.port, () => {

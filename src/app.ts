@@ -6,6 +6,7 @@ import { env } from "./config/env";
 import { router } from "./routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
+// Keep your factory if you like it
 export const createApp = () => {
   const app = express();
 
@@ -34,3 +35,7 @@ export const createApp = () => {
 
   return app;
 };
+
+// ✅ This is what the platform wants:
+const app = createApp();
+export default app; // <- default export is now an Express server
