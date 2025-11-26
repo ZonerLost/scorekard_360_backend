@@ -11,6 +11,7 @@ const morgan_1 = __importDefault(require("morgan"));
 const env_1 = require("./config/env");
 const routes_1 = require("./routes");
 const error_middleware_1 = require("./middlewares/error.middleware");
+// Keep your factory if you like it
 const createApp = () => {
     const app = (0, express_1.default)();
     // Core middlewares
@@ -26,6 +27,9 @@ const createApp = () => {
     app.get("/health", (req, res) => {
         res.json({ status: "ok", uptime: process.uptime() });
     });
+    app.get("/", (req, res) => {
+        res.send({ message: "Welcome to the API of gfort" });
+    });
     // API routes
     app.use("/api", routes_1.router);
     // Error handler (last)
@@ -33,3 +37,5 @@ const createApp = () => {
     return app;
 };
 exports.createApp = createApp;
+const app = (0, exports.createApp)();
+exports.default = app;

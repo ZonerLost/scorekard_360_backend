@@ -1,4 +1,9 @@
 "use strict";
+// import { NextFunction, Request, Response } from "express";
+// import jwt from "jsonwebtoken";
+// import { env } from "../config/env";
+// import { AppError } from "../utils/AppError";
+// import type { UserRole, MembershipTier } from "../modules/user/user.model";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -7,23 +12,32 @@ exports.requireAdmin = exports.requireAuth = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const env_1 = require("../config/env");
 const AppError_1 = require("../utils/AppError");
-const requireAuth = (req, _res, next) => {
-    const header = req.headers.authorization;
-    if (!header || !header.startsWith("Bearer ")) {
+const user_model_1 = require("../modules/user/user.model");
+const requireAuth = async (req, _res, next) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
         return next(new AppError_1.AppError("Unauthorized", 401));
     }
-    const token = header.split(" ")[1];
+    const token = authHeader.split(" ")[1];
     try {
-        const decoded = jsonwebtoken_1.default.verify(env_1.env.jwtSecret, token);
+        const decoded = jsonwebtoken_1.default.verify(token, env_1.env.jwtSecret);
+        // 🟢 Always fetch fresh user from DB
+        const user = await user_model_1.User.findById(decoded.id).select("role membershipTier");
+        if (!user) {
+            return next(new AppError_1.AppError("Unauthorized", 401));
+        }
         req.user = {
-            id: decoded.id,
-            role: decoded.role,
-            membershipTier: decoded.membershipTier,
+            id: user._id.toString(),
+            role: user.role,
+            membershipTier: user.membershipTier,
         };
+        // optional debug log:
+        // console.log("AUTH USER", req.user);
         next();
     }
     catch (err) {
-        return next(new AppError_1.AppError("Invalid or expired token", 401));
+        console.error("JWT verify error:", err);
+        next(new AppError_1.AppError("Unauthorized", 401));
     }
 };
 exports.requireAuth = requireAuth;

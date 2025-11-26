@@ -6,7 +6,7 @@ const auth_service_1 = require("./auth.service");
 const apiResponse_1 = require("../../utils/apiResponse");
 const AppError_1 = require("../../utils/AppError");
 exports.register = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
-    const { fullName, email, phone, username, password, dateOfBirth, role, } = req.body;
+    const { fullName, email, phone, username, password, dateOfBirth, role, brokerCode, } = req.body;
     if (!fullName || !email || !username || !password || !dateOfBirth) {
         throw new AppError_1.AppError("Missing required fields", 400);
     }
@@ -18,6 +18,7 @@ exports.register = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         password,
         dateOfBirth,
         role,
+        brokerCode,
     });
     res.status(201).json((0, apiResponse_1.successResponse)({
         token: result.token,

@@ -9,6 +9,7 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const user_model_1 = require("../user/user.model");
 const env_1 = require("../../config/env");
 const AppError_1 = require("../../utils/AppError");
+const broker_service_1 = require("../broker/broker.service");
 exports.authService = {
     async register(input) {
         const existingEmail = await user_model_1.User.findOne({ email: input.email });
@@ -30,6 +31,15 @@ exports.authService = {
             role: input.role && input.role !== "admin" ? input.role : "user",
             membershipTier: "free", // default on signup
         });
+        if (input.brokerCode) {
+            try {
+                await broker_service_1.brokerService.handleReferralOnSignup(input.brokerCode, user._id.toString());
+            }
+            catch (err) {
+                // Log and continue so signup flow is not blocked
+                console.error("Failed to handle referral on signup", err);
+            }
+        }
         const token = generateToken(user);
         return {
             token,

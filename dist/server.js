@@ -1,13 +1,15 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-const app_1 = require("./app");
+const app_1 = __importDefault(require("./app"));
 const mongoose_1 = require("./db/mongoose");
 const env_1 = require("./config/env");
 const logger_1 = require("./config/logger");
 async function bootstrap() {
-    const app = (0, app_1.createApp)();
     await (0, mongoose_1.connectMongo)();
-    app.listen(env_1.env.port, () => {
+    app_1.default.listen(env_1.env.port, () => {
         logger_1.logger.info(`🚀 SSL API running on port ${env_1.env.port} (${env_1.env.nodeEnv})`);
     });
 }

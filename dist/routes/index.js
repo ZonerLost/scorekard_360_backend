@@ -4,7 +4,12 @@ exports.router = void 0;
 const express_1 = require("express");
 const user_routes_1 = require("../modules/user/user.routes");
 const auth_routes_1 = require("../modules/auth/auth.routes");
-// later: membershipRouter, brokerRouter, eventsRouter, discountRouter, contentRouter
+const membership_routes_1 = require("../modules/membership/membership.routes");
+const broker_routes_1 = require("../modules/broker/broker.routes");
+const events_routes_1 = require("../modules/events/events.routes");
 exports.router = (0, express_1.Router)();
 exports.router.use("/auth", auth_routes_1.authRouter);
 exports.router.use("/users", user_routes_1.userRouter);
+exports.router.use("/memberships", membership_routes_1.membershipRouter);
+exports.router.use("/brokers", broker_routes_1.brokerRouter);
+exports.router.use("/events", events_routes_1.eventsRouter);
