@@ -27,6 +27,10 @@ export const createApp = () => {
     res.json({ status: "ok", uptime: process.uptime() });
   });
 
+  app.get("/", (req, res) => {
+    res.send({ message: "Welcome to the API of gfort" });
+  });
+
   // API routes
   app.use("/api", router);
 
