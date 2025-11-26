@@ -40,6 +40,5 @@ export const createApp = () => {
   return app;
 };
 
-// ✅ This is what the platform wants:
 const app = createApp();
-export default app; // <- default export is now an Express server
+export default app;
