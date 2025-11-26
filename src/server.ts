@@ -1,4 +1,5 @@
-import app from "./app";          
+// src/server.ts  (LOCAL ONLY)
+import app from "./app";
 import { connectMongo } from "./db/mongoose";
 import { env } from "./config/env";
 import { logger } from "./config/logger";
@@ -15,7 +16,3 @@ bootstrap().catch((err) => {
   logger.error("Failed to start server", err);
   process.exit(1);
 });
-
-
-
-

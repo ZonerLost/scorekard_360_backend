@@ -6,15 +6,13 @@ import { env } from "./config/env";
 import { router } from "./routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
-// Keep your factory if you like it
 export const createApp = () => {
   const app = express();
 
-  // Core middlewares
   app.use(helmet());
   app.use(
     cors({
-      origin: "*", // adjust later
+      origin: "*",
       credentials: false,
     })
   );
@@ -22,7 +20,6 @@ export const createApp = () => {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Health check
   app.get("/health", (req, res) => {
     res.json({ status: "ok", uptime: process.uptime() });
   });
@@ -31,10 +28,7 @@ export const createApp = () => {
     res.send({ message: "Welcome to the API of gfort" });
   });
 
-  // API routes
   app.use("/api", router);
-
-  // Error handler (last)
   app.use(errorHandler);
 
   return app;
