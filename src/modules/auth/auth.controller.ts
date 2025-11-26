@@ -3,7 +3,7 @@ import { asyncHandler } from "../../utils/asyncHandler";
 import { authService } from "./auth.service";
 import { successResponse } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
-import type { UserRole } from "../user/user.model";
+import type { RegisterInput, LoginInput } from "./auth.types";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const {
@@ -14,15 +14,8 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     password,
     dateOfBirth,
     role,
-  } = req.body as {
-    fullName: string;
-    email: string;
-    phone?: string;
-    username: string;
-    password: string;
-    dateOfBirth: string;
-    role?: UserRole;
-  };
+    brokerCode,
+  } = req.body as RegisterInput;
 
   if (!fullName || !email || !username || !password || !dateOfBirth) {
     throw new AppError("Missing required fields", 400);
@@ -36,6 +29,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     password,
     dateOfBirth,
     role,
+    brokerCode,
   });
 
   res.status(201).json(
@@ -50,10 +44,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
-  const { email, password } = req.body as {
-    email: string;
-    password: string;
-  };
+  const { email, password } = req.body as LoginInput;
 
   if (!email || !password) {
     throw new AppError("Email and password are required", 400);

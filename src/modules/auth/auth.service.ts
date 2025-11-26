@@ -1,23 +1,10 @@
 import bcrypt from "bcrypt";
 import jwt, { SignOptions } from "jsonwebtoken";
-import { User, IUser, UserRole } from "../user/user.model";
+import { User, IUser } from "../user/user.model";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/AppError";
-
-interface RegisterInput {
-  fullName: string;
-  email: string;
-  phone?: string;
-  username: string;
-  password: string;
-  dateOfBirth: string; // ISO string from client
-  role?: UserRole;     // "user" | "broker" (admin created manually)
-}
-
-interface LoginInput {
-  email: string;
-  password: string;
-}
+import { brokerService } from "../broker/broker.service";
+import type { RegisterInput, LoginInput } from "./auth.types";
 
 export const authService = {
   async register(input: RegisterInput) {
@@ -43,6 +30,18 @@ export const authService = {
       role: input.role && input.role !== "admin" ? input.role : "user",
       membershipTier: "free", // default on signup
     });
+
+    if (input.brokerCode) {
+      try {
+        await brokerService.handleReferralOnSignup(
+          input.brokerCode,
+          user._id.toString()
+        );
+      } catch (err) {
+        // Log and continue so signup flow is not blocked
+        console.error("Failed to handle referral on signup", err);
+      }
+    }
 
     const token = generateToken(user);
 

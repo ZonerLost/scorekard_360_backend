@@ -1,9 +1,17 @@
 import { Router } from "express";
 import { userRouter } from "../modules/user/user.routes";
 import { authRouter } from "../modules/auth/auth.routes";
-// later: membershipRouter, brokerRouter, eventsRouter, discountRouter, contentRouter
+import { membershipRouter } from "../modules/membership/membership.routes";
+import { brokerRouter } from "../modules/broker/broker.routes";
+import { eventsRouter } from "../modules/events/events.routes";
+
 
 export const router = Router();
 
 router.use("/auth", authRouter);
 router.use("/users", userRouter);
+router.use("/memberships", membershipRouter);
+router.use("/brokers", brokerRouter);
+router.use("/events", eventsRouter);
+
+

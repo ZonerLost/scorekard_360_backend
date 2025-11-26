@@ -1,0 +1,25 @@
+import { Event, EventRsvp, IEvent } from "./events.model";
+import { AppError } from "../../utils/AppError";
+import type {
+  EventFilterOptions,
+  EventAccessTier,
+  RSVPStatus,
+} from "./events.types";
+import { canAccessTier } from "./events.types";
+import type { MembershipTier } from "../user/user.model";
+
+export const eventsService = {
+  // ---------- PUBLIC / AUTH SHARED ----------
+
+  async listUpcomingEventsForTier(
+    userTier: MembershipTier | null,
+    filters: EventFilterOptions
+  ) {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 20;
+
+    const now = filters.from ?? new Date();
+    const query: Record<string, unknown> = {
+      isPublished: true,
+      startAt: { $gte: now },
+    };
