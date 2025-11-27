@@ -1,4 +1,4 @@
-// src/server.ts  (LOCAL ONLY)
+// src/server.ts (LOCAL ONLY)
 import app from "./app";
 import { connectMongo } from "./db/mongoose";
 import { env } from "./config/env";
@@ -8,7 +8,7 @@ async function bootstrap() {
   await connectMongo();
 
   app.listen(env.port, () => {
-    logger.info(`🚀 SSL API running on port ${env.port} (${env.nodeEnv})`);
+    logger.info(`API listening on port ${env.port} (${env.nodeEnv})`);
   });
 }
 

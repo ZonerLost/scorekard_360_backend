@@ -17,4 +17,8 @@ exports.env = {
     mongoUri: required(process.env.MONGO_URI, "MONGO_URI"),
     jwtSecret: required(process.env.JWT_SECRET, "JWT_SECRET"),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+    adminEmail: process.env.ADMIN_EMAIL,
+    adminUsername: process.env.ADMIN_USERNAME,
+    adminPassword: process.env.ADMIN_PASSWORD,
+    adminFullName: process.env.ADMIN_FULL_NAME,
 };
