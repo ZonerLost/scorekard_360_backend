@@ -1,4 +1,3 @@
-// src/server.ts (LOCAL ONLY)
 import app from "./app";
 import { connectMongo } from "./db/mongoose";
 import { env } from "./config/env";

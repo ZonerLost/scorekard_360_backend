@@ -2,6 +2,11 @@ import { Router } from "express";
 import {
   getMe,
   updateMe,
+  updateMySettings,
+  getMyLinkedAccounts,
+  linkMyAccount,
+  unlinkMyAccount,
+  deactivateMe,
   listUsers,
   getUserById,
   updateUserMembership,
@@ -14,18 +19,17 @@ export const userRouter = Router();
 userRouter.use(requireAuth);
 
 // Current user endpoints
-// GET /api/users/me
 userRouter.get("/me", getMe);
-
-// PUT /api/users/me
 userRouter.put("/me", updateMe);
+userRouter.put("/me/settings", updateMySettings);
+
+userRouter.get("/me/linked-accounts", getMyLinkedAccounts);
+userRouter.post("/me/linked-accounts", linkMyAccount);
+userRouter.delete("/me/linked-accounts/:provider", unlinkMyAccount);
+
+userRouter.post("/me/deactivate", deactivateMe);
 
 // Admin-only user management
-// GET /api/users
 userRouter.get("/", requireAdmin, listUsers);
-
-// GET /api/users/:id
 userRouter.get("/:id", requireAdmin, getUserById);
-
-// PATCH /api/users/:id/membership
 userRouter.patch("/:id/membership", requireAdmin, updateUserMembership);

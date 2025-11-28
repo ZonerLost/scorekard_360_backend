@@ -1,0 +1,274 @@
+import { Request, Response } from "express";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { successResponse } from "../../utils/apiResponse";
+import { AppError } from "../../utils/AppError";
+import { coachingService } from "./coaching.service";
+import type {
+  CoachingContentType,
+  CoachingSessionType,
+} from "./coaching.types";
+import type { AuthRequest } from "../../middlewares/auth.middleware";
+
+// ---------- FOUNDERS ----------
+
+// GET /api/coaching/founders/public
+export const getPublicFounders = asyncHandler(
+  async (_req: Request, res: Response) => {
+    const founders = await coachingService.listActiveFounders();
+    res.json(successResponse(founders, "Founders fetched"));
+  }
+);
+
+// GET /api/coaching/founders/:slug
+export const getFounderBySlug = asyncHandler(
+  async (req: Request, res: Response) => {
+    const founder = await coachingService.getFounderBySlug(req.params.slug);
+    res.json(successResponse(founder, "Founder profile fetched"));
+  }
+);
+
+// ---------- COACHING CONTENT ----------
+
+// GET /api/coaching/content
+export const getCoachingContentForUser = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const type = (req.query.type as CoachingContentType) || undefined;
+    const founderId = (req.query.founderId as string) || undefined;
+
+    const result = await coachingService.listContentForUser(
+      req.user.membershipTier,
+      {
+        page,
+        limit,
+        type,
+        founderId,
+        publishedOnly: true,
+      }
+    );
+
+    res.json(successResponse(result, "Coaching content fetched"));
+  }
+);
+
+// GET /api/coaching/content/:id
+export const getCoachingContentDetails = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const content = await coachingService.getContentForUserById(
+      req.params.id,
+      req.user.membershipTier
+    );
+
+    res.json(successResponse(content, "Coaching content fetched"));
+  }
+);
+
+// ---------- COACHING SESSIONS & BOOKINGS ----------
+
+// GET /api/coaching/sessions
+export const getCoachingSessionsForUser = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const type = (req.query.type as CoachingSessionType) || undefined;
+    const founderId = (req.query.founderId as string) || undefined;
+    const from = req.query.from ? new Date(String(req.query.from)) : undefined;
+    const to = req.query.to ? new Date(String(req.query.to)) : undefined;
+
+    const result = await coachingService.listSessionsForUser(
+      req.user.membershipTier,
+      {
+        page,
+        limit,
+        type,
+        founderId,
+        from,
+        to,
+        publishedOnly: true,
+      }
+    );
+
+    res.json(successResponse(result, "Coaching sessions fetched"));
+  }
+);
+
+// GET /api/coaching/sessions/:id
+export const getCoachingSessionDetails = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const session = await coachingService.getSessionForUserById(
+      req.params.id,
+      req.user.membershipTier
+    );
+
+    res.json(successResponse(session, "Coaching session fetched"));
+  }
+);
+
+// POST /api/coaching/sessions/:id/book
+export const bookCoachingSession = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const booking = await coachingService.bookSessionForUser(
+      req.params.id,
+      req.user.id,
+      req.user.membershipTier
+    );
+
+    res
+      .status(201)
+      .json(successResponse(booking, "Coaching session booked successfully"));
+  }
+);
+
+// GET /api/coaching/me/bookings
+export const getMyCoachingBookings = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+
+    const result = await coachingService.listBookingsForUser(
+      req.user.id,
+      page,
+      limit
+    );
+
+    res.json(successResponse(result, "Your coaching bookings fetched"));
+  }
+);
+
+// ---------- ADMIN ----------
+
+import { requireAdmin } from "../../middlewares/auth.middleware"; // only for types, middleware actually used in routes
+
+// Admin content & sessions are handled via service from routes.
+// No extra controller wrappers needed beyond above unless you want separate functions,
+// but it's cleaner to keep admin logic in dedicated handlers:
+
+// GET /api/coaching/admin/founders
+export const adminListFounders = asyncHandler(
+  async (_req: AuthRequest, res: Response) => {
+    const founders = await coachingService.adminListFounders();
+    res.json(successResponse(founders, "Admin: founders fetched"));
+  }
+);
+
+// POST /api/coaching/admin/founders
+export const adminCreateFounder = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const founder = await coachingService.adminCreateFounder(req.body);
+    res.status(201).json(successResponse(founder, "Founder created"));
+  }
+);
+
+// PUT /api/coaching/admin/founders/:id
+export const adminUpdateFounder = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const founder = await coachingService.adminUpdateFounder(
+      req.params.id,
+      req.body
+    );
+    res.json(successResponse(founder, "Founder updated"));
+  }
+);
+
+// GET /api/coaching/admin/content
+export const adminListContent = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const type = (req.query.type as CoachingContentType) || undefined;
+    const founderId = (req.query.founderId as string) || undefined;
+    const publishedOnly =
+      typeof req.query.publishedOnly === "string"
+        ? req.query.publishedOnly === "true"
+        : undefined;
+
+    const result = await coachingService.adminListContent({
+      page,
+      limit,
+      type,
+      founderId,
+      publishedOnly,
+    });
+
+    res.json(successResponse(result, "Admin: coaching content fetched"));
+  }
+);
+
+// POST /api/coaching/admin/content
+export const adminCreateContent = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const content = await coachingService.adminCreateContent(req.body);
+    res.status(201).json(successResponse(content, "Coaching content created"));
+  }
+);
+
+// PUT /api/coaching/admin/content/:id
+export const adminUpdateContent = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const content = await coachingService.adminUpdateContent(
+      req.params.id,
+      req.body
+    );
+    res.json(successResponse(content, "Coaching content updated"));
+  }
+);
+
+// GET /api/coaching/admin/sessions
+export const adminListSessions = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const type = (req.query.type as CoachingSessionType) || undefined;
+    const founderId = (req.query.founderId as string) || undefined;
+    const from = req.query.from ? new Date(String(req.query.from)) : undefined;
+    const to = req.query.to ? new Date(String(req.query.to)) : undefined;
+    const publishedOnly =
+      typeof req.query.publishedOnly === "string"
+        ? req.query.publishedOnly === "true"
+        : undefined;
+
+    const result = await coachingService.adminListSessions({
+      page,
+      limit,
+      type,
+      founderId,
+      from,
+      to,
+      publishedOnly,
+    });
+
+    res.json(successResponse(result, "Admin: coaching sessions fetched"));
+  }
+);
+
+// POST /api/coaching/admin/sessions
+export const adminCreateSession = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const session = await coachingService.adminCreateSession(req.body);
+    res.status(201).json(successResponse(session, "Coaching session created"));
+  }
+);
+
+// PUT /api/coaching/admin/sessions/:id
+export const adminUpdateSession = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const session = await coachingService.adminUpdateSession(
+      req.params.id,
+      req.body
+    );
+    res.json(successResponse(session, "Coaching session updated"));
+  }
+);

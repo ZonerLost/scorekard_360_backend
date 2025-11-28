@@ -4,9 +4,14 @@ import { User, IUser } from "../user/user.model";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/AppError";
 import { brokerService } from "../broker/broker.service";
-import type { RegisterInput, LoginInput } from "./auth.types";
+import type {
+  RegisterInput,
+  LoginInput,
+  ChangePasswordInput,
+} from "./auth.types";
 
 export const authService = {
+  
   async register(input: RegisterInput) {
     const existingEmail = await User.findOne({ email: input.email });
     if (existingEmail) {
@@ -21,14 +26,12 @@ export const authService = {
     const hashedPassword = await bcrypt.hash(input.password, 10);
 
     const user = await User.create({
-      fullName: input.fullName,
       email: input.email,
-      phone: input.phone,
       username: input.username,
       password: hashedPassword,
-      dateOfBirth: new Date(input.dateOfBirth),
       role: input.role && input.role !== "admin" ? input.role : "user",
-      membershipTier: "free", // default on signup
+      membershipTier: "free",
+      // fullName / phone / dateOfBirth will be filled later via profile screen
     });
 
     if (input.brokerCode) {
@@ -38,7 +41,6 @@ export const authService = {
           user._id.toString()
         );
       } catch (err) {
-        // Log and continue so signup flow is not blocked
         console.error("Failed to handle referral on signup", err);
       }
     }
@@ -62,12 +64,31 @@ export const authService = {
       throw new AppError("Invalid credentials", 401);
     }
 
+    if (user.status === "deactivated") {
+      throw new AppError("Account is deactivated", 403);
+    }
+
     const token = generateToken(user);
 
     return {
       token,
       user: sanitizeUser(user),
     };
+  },
+
+  async changePassword(userId: string, input: ChangePasswordInput) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const match = await bcrypt.compare(input.currentPassword, user.password);
+    if (!match) {
+      throw new AppError("Current password is incorrect", 400);
+    }
+
+    user.password = await bcrypt.hash(input.newPassword, 10);
+    await user.save();
   },
 };
 
@@ -79,7 +100,7 @@ function generateToken(user: IUser) {
   };
 
   return jwt.sign(payload, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
+    expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
   });
 }
 

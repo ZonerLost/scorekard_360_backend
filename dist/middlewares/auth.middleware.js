@@ -1,9 +1,4 @@
 "use strict";
-// import { NextFunction, Request, Response } from "express";
-// import jwt from "jsonwebtoken";
-// import { env } from "../config/env";
-// import { AppError } from "../utils/AppError";
-// import type { UserRole, MembershipTier } from "../modules/user/user.model";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };

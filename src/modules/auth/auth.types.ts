@@ -1,17 +1,17 @@
-import type { UserRole } from "../user/user.model";
-
-export interface RegisterInput {
-  fullName: string;
+export type RegisterInput = {
   email: string;
-  phone?: string;
   username: string;
   password: string;
-  dateOfBirth: string;
-  role?: UserRole;
+  role?: "user" | "broker" | "admin";
   brokerCode?: string;
-}
+};
 
-export interface LoginInput {
+export type LoginInput = {
   email: string;
   password: string;
-}
+};
+
+export type ChangePasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+};

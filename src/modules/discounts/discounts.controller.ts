@@ -1,0 +1,164 @@
+// src/modules/discounts/discounts.controller.ts
+import { Request, Response } from "express";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { successResponse } from "../../utils/apiResponse";
+import { AppError } from "../../utils/AppError";
+import { discountsService } from "./discounts.service";
+import type { DiscountCategory, DiscountSource } from "./discounts.types";
+import type { AuthRequest } from "../../middlewares/auth.middleware";
+
+// ---------- PUBLIC ----------
+
+// GET /api/discounts/public/categories
+export const getDiscountCategories = asyncHandler(
+  async (_req: Request, res: Response) => {
+    const data = discountsService.getCategories();
+    res.json(successResponse(data, "Discount categories fetched"));
+  }
+);
+
+// GET /api/discounts/public/ptm-info
+export const getPtmInfo = asyncHandler(async (_req: Request, res: Response) => {
+  const data = discountsService.getPtmInfo();
+  res.json(successResponse(data, "PTM info fetched"));
+});
+
+// ---------- USER ----------
+
+// GET /api/discounts
+export const listOffersForUser = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const category = (req.query.category as DiscountCategory) || undefined;
+    const source = (req.query.source as DiscountSource) || undefined;
+
+    const result = await discountsService.listOffersForUser(
+      req.user.membershipTier,
+      {
+        page,
+        limit,
+        category,
+        source,
+        activeOnly: true,
+      }
+    );
+
+    res.json(successResponse(result, "Discount offers fetched"));
+  }
+);
+
+// GET /api/discounts/nearby?lat=...&lng=...&radiusKm=10
+export const listNearbyOffers = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const radiusKm = Number(req.query.radiusKm || 10);
+
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      !Number.isFinite(radiusKm)
+    ) {
+      throw new AppError("lat, lng and radiusKm must be valid numbers", 400);
+    }
+
+    const category = (req.query.category as DiscountCategory) || undefined;
+    const source = (req.query.source as DiscountSource) || undefined;
+
+    const result = await discountsService.listNearbyOffersForUser(
+      req.user.membershipTier,
+      { lat, lng, radiusKm },
+      {
+        category,
+        source,
+        activeOnly: true,
+      }
+    );
+
+    res.json(successResponse(result, "Nearby discount offers fetched"));
+  }
+);
+
+// GET /api/discounts/:id
+export const getOfferDetails = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const offer = await discountsService.getOfferForUserById(
+      req.params.id,
+      req.user.membershipTier
+    );
+
+    res.json(successResponse(offer, "Discount offer fetched"));
+  }
+);
+
+// POST /api/discounts/:id/redeem
+export const redeemOffer = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) throw new AppError("Unauthorized", 401);
+
+    const data = await discountsService.redeemOfferForUser(
+      req.params.id,
+      req.user.id,
+      req.user.membershipTier
+    );
+
+    res.status(201).json(successResponse(data, "Discount offer redeemed"));
+  }
+);
+
+// ---------- ADMIN ----------
+
+// GET /api/discounts/admin/offers
+export const adminListOffers = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const category = (req.query.category as DiscountCategory) || undefined;
+    const source = (req.query.source as DiscountSource) || undefined;
+
+    const result = await discountsService.adminListOffers(page, limit, {
+      category,
+      source,
+      activeOnly:
+        typeof req.query.activeOnly === "string"
+          ? req.query.activeOnly === "true"
+          : undefined,
+    });
+
+    res.json(successResponse(result, "Admin: discount offers fetched"));
+  }
+);
+
+// POST /api/discounts/admin/offers
+export const adminCreateOffer = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const offer = await discountsService.adminCreateOffer(req.body);
+    res.status(201).json(successResponse(offer, "Discount offer created"));
+  }
+);
+
+// GET /api/discounts/admin/offers/:id
+export const adminGetOfferById = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const offer = await discountsService.adminGetOfferById(req.params.id);
+    res.json(successResponse(offer, "Admin: discount offer fetched"));
+  }
+);
+
+// PUT /api/discounts/admin/offers/:id
+export const adminUpdateOffer = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const offer = await discountsService.adminUpdateOffer(
+      req.params.id,
+      req.body
+    );
+    res.json(successResponse(offer, "Admin: discount offer updated"));
+  }
+);

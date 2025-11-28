@@ -1,7 +1,12 @@
 import { Schema, model, Document } from "mongoose";
-
-export type UserRole = "user" | "broker" | "admin";
-export type MembershipTier = "free" | "paid" | "vip";
+import type {
+  UserRole,
+  MembershipTier,
+  ThemePreference,
+  AuthProvider,
+  LinkedAccount,
+  UserStatus,
+} from "./user.types";
 
 export interface IUser extends Document {
   fullName: string;
@@ -12,11 +17,32 @@ export interface IUser extends Document {
   dateOfBirth: Date;
   role: UserRole;
   membershipTier: MembershipTier;
+
+  // New for Figma flows
+  avatarUrl?: string;
+  theme: ThemePreference;
+  language: string;
+  linkedAccounts: LinkedAccount[];
+  status: UserStatus;
 }
+
+const LinkedAccountSchema = new Schema<LinkedAccount>(
+  {
+    provider: {
+      type: String,
+      enum: ["google", "facebook", "apple"],
+      required: true,
+    },
+    providerId: { type: String, required: true },
+    email: { type: String },
+    linkedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
 
 const userSchema = new Schema<IUser>(
   {
-    fullName: { type: String, required: true, trim: true },
+    fullName: { type: String, trim: true },
     email: {
       type: String,
       unique: true,
@@ -33,7 +59,7 @@ const userSchema = new Schema<IUser>(
       trim: true,
     },
     password: { type: String, required: true },
-    dateOfBirth: { type: Date, required: true },
+    dateOfBirth: { type: Date },
     role: {
       type: String,
       enum: ["user", "broker", "admin"],
@@ -44,8 +70,32 @@ const userSchema = new Schema<IUser>(
       enum: ["free", "paid", "vip"],
       default: "free",
     },
+
+    // New fields
+    avatarUrl: { type: String },
+    theme: {
+      type: String,
+      enum: ["light", "dark", "system"],
+      default: "light",
+    },
+    language: { type: String, default: "en-US" },
+    linkedAccounts: { type: [LinkedAccountSchema], default: [] },
+    status: {
+      type: String,
+      enum: ["active", "deactivated"],
+      default: "active",
+    },
   },
   { timestamps: true }
 );
 
 export const User = model<IUser>("User", userSchema);
+
+export type {
+  UserRole,
+  MembershipTier,
+  ThemePreference,
+  AuthProvider,
+  LinkedAccount,
+  UserStatus,
+} from "./user.types";
