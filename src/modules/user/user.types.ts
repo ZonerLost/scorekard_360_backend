@@ -39,3 +39,4 @@ export interface ListUsersParams {
 }
 
 export type UpdateMembershipInput = MembershipTier;
+

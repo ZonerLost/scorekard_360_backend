@@ -1,17 +1,22 @@
 import { Router } from "express";
-import { register, login, changePassword, logout } from "./auth.controller";
+import {
+  register,
+  login,
+  changePassword,
+  logout,
+  forgotPassword,
+  resetPassword,
+} from "./auth.controller";
 import { requireAuth } from "../../middlewares/auth.middleware";
 
 export const authRouter = Router();
 
-// POST /api/auth/register
+// PUBLIC
 authRouter.post("/register", register);
-
-// POST /api/auth/login
 authRouter.post("/login", login);
+authRouter.post("/forgot-password", forgotPassword);
+authRouter.post("/reset-password", resetPassword);
 
-// POST /api/auth/change-password
+// PROTECTED
 authRouter.post("/change-password", requireAuth, changePassword);
-
-// POST /api/auth/logout
 authRouter.post("/logout", requireAuth, logout);

@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import jwt, { SignOptions } from "jsonwebtoken";
+import crypto from "node:crypto";
 import { User, IUser } from "../user/user.model";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/AppError";
@@ -8,10 +9,11 @@ import type {
   RegisterInput,
   LoginInput,
   ChangePasswordInput,
+  ForgotPasswordInput,
+  ResetPasswordInput, 
 } from "./auth.types";
 
 export const authService = {
-  
   async register(input: RegisterInput) {
     const existingEmail = await User.findOne({ email: input.email });
     if (existingEmail) {
@@ -89,6 +91,60 @@ export const authService = {
 
     user.password = await bcrypt.hash(input.newPassword, 10);
     await user.save();
+  },
+
+  // ---------- FORGOT PASSWORD FLOW ----------
+
+  /**
+   * Generates a reset token for a given email.
+   * For security, this returns null if no user is found (no email enumeration).
+   */
+  async requestPasswordReset(email: string): Promise<string | null> {
+    const user = await User.findOne({ email });
+    if (!user) {
+      // Don't reveal whether the email exists
+      return null;
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.passwordResetToken = hashedToken;
+    user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 min
+    await user.save({ validateBeforeSave: false });
+
+    return resetToken; // raw token (for email link)
+  },
+
+  async resetPassword(input: ResetPasswordInput) {
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(input.token)
+      .digest("hex");
+
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      throw new AppError("Token is invalid or has expired", 400);
+    }
+
+    user.password = await bcrypt.hash(input.password, 10);
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+
+    await user.save();
+
+    const token = generateToken(user);
+    return {
+      token,
+      user: sanitizeUser(user),
+    };
   },
 };
 

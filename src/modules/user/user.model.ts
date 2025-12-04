@@ -24,6 +24,9 @@ export interface IUser extends Document {
   language: string;
   linkedAccounts: LinkedAccount[];
   status: UserStatus;
+
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
 }
 
 const LinkedAccountSchema = new Schema<LinkedAccount>(
@@ -59,6 +62,10 @@ const userSchema = new Schema<IUser>(
       trim: true,
     },
     password: { type: String, required: true },
+
+    passwordResetToken: { type: String },
+    passwordResetExpires: { type: Date },
+
     dateOfBirth: { type: Date },
     role: {
       type: String,

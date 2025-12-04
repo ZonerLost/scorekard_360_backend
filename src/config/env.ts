@@ -19,6 +19,12 @@ export const env: {
   adminUsername?: string;
   adminPassword?: string;
   adminFullName?: string;
+  smtpHost: string;
+  smtpPort: number;
+  smtpUser: string;
+  smtpPass: string;
+  smtpFrom: string;
+  frontendUrl: string;
 } = {
   nodeEnv: (process.env.NODE_ENV as NodeEnv) || "development",
   port: Number(process.env.PORT) || 4000,
@@ -29,4 +35,12 @@ export const env: {
   adminUsername: process.env.ADMIN_USERNAME,
   adminPassword: process.env.ADMIN_PASSWORD,
   adminFullName: process.env.ADMIN_FULL_NAME,
+
+
+   smtpHost: process.env.SMTP_HOST!,
+  smtpPort: Number(process.env.SMTP_PORT || 587),
+  smtpUser: process.env.SMTP_USER!,
+  smtpPass: process.env.SMTP_PASS!,
+  smtpFrom: process.env.SMTP_FROM!,
+  frontendUrl: process.env.FRONTEND_URL!,
 };
