@@ -47,7 +47,7 @@ export const requireAuth = async (
     };
 
     // optional debug log:
-    // console.log("AUTH USER", req.user);
+    // console.log("AUTH USER", user);
 
     next();
   } catch (err) {

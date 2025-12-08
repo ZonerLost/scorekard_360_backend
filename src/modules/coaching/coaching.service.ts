@@ -304,10 +304,10 @@ export const coachingService = {
     userTier: MembershipTier
   ) {
     const session = await CoachingSession.findById(sessionId);
+    
     if (!session || !session.isPublished || !session.isBookable) {
       throw new AppError("Session not available for booking", 400);
     }
-
     const unlocked = isUnlockedForTier(userTier, session.accessTier);
     if (!unlocked) {
       throw new AppError("Your membership tier cannot book this session", 403);
