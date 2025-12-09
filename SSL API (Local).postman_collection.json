@@ -1,0 +1,2301 @@
+{
+	"info": {
+		"_postman_id": "e8549798-2820-4cf3-89d5-45722ddf94d1",
+		"name": "SSL API (Local)",
+		"description": "Postman collection for Sexy Soul Living backend (auth + user routes).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40710229",
+		"_collection_link": "https://rootflex.postman.co/workspace/Ectha-api~e906213c-9a1a-4282-ac3a-a31b0b4db11d/collection/50431508-e8549798-2820-4cf3-89d5-45722ddf94d1?action=share&source=collection_link&creator=40710229"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"  const jsonData = pm.response.json();",
+									"  if (jsonData && jsonData.data) {",
+									"    const token = jsonData.data.token;",
+									"    const user = jsonData.data.user || {};",
+									"    if (token) {",
+									"      pm.collectionVariables.set('authToken', token);",
+									"    }",
+									"    if (user._id) {",
+									"      pm.collectionVariables.set('userId', user._id);",
+									"    } else if (user.id) {",
+									"      pm.collectionVariables.set('userId', user.id);",
+									"    }",
+									"  }",
+									"}",
+									"",
+									"pm.test('Registration request succeeded', function () {",
+									"  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"fullName\": \"Test User\",\n//   \"email\": \"testuser@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"testuser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"1998-01-01T00:00:00.000Z\",\n//   \"role\": \"user\"\n// }\n\n\n\n// {\n//   \"fullName\": \"Referred User\",\n//   \"email\": \"referred@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"referreduser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"2001-01-01T00:00:00.000Z\",\n//   \"role\": \"user\",\n//   \"brokerCode\": \"SSL-8AZYFSCA\"\n// }\n\n\n/////////////////////////////////////freee user //////////////////////////////\n\n// {\n//   \"fullName\": \"Free User\",\n//   \"email\": \"freeuser@example.com\",\n//   \"phone\": \"+11111111111\",\n//   \"username\": \"freeuser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"2000-01-01T00:00:00.000Z\",\n//   \"role\": \"user\"\n// }\n\n\n\n{\n  \"fullName\": \"Test User\",\n  \"email\": \"test-coaching@example.com\",\n  \"phone\": \"+123456789\",\n  \"username\": \"testcoaching1\",\n  \"password\": \"Password123!\",\n  \"dateOfBirth\": \"1999-01-01T00:00:00.000Z\"\n}\n\n\n\n\n\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"  const jsonData = pm.response.json();",
+									"  if (jsonData && jsonData.data) {",
+									"    const token = jsonData.data.token;",
+									"    const user = jsonData.data.user || {};",
+									"    if (token) {",
+									"      pm.collectionVariables.set('authToken', token);",
+									"    }",
+									"    if (user._id) {",
+									"      pm.collectionVariables.set('userId', user._id);",
+									"    } else if (user.id) {",
+									"      pm.collectionVariables.set('userId', user.id);",
+									"    }",
+									"  }",
+									"}",
+									"",
+									"pm.test('Login request succeeded', function () {",
+									"  pm.expect(pm.response.code).to.equal(200);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"email\": \"testuser@example.com\",\n//   \"password\": \"Password123!\"\n// }\n///////////////////////////////////////admin login////////////////////////\n// {\n//     \"email\": \"admin@example.com\",\n//     \"password\": \"change-me\"\n// }\n///////////////////////////////////////////////free login user ////////////////////\n// {\n//     \"email\": \"freeuser@example.com\",\n//     \"password\": \"Password123!\"\n// }\n{\n    \"email\": \"test-coaching@example.com\",\n    \"password\": \"Password123!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"NewPassword456!\",\n  \"newPassword\": \"Password123!\"\n}\n"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/change-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"change-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"fullName\": \"Test User\",\n//   \"email\": \"testuser@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"testuser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"1998-01-01T00:00:00.000Z\",\n//   \"role\": \"user\"\n// }\n\n\n\n// {\n//   \"fullName\": \"Referred User\",\n//   \"email\": \"referred@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"referreduser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"2001-01-01T00:00:00.000Z\",\n//   \"role\": \"user\",\n//   \"brokerCode\": \"SSL-8AZYFSCA\"\n// }\n\n\n/////////////////////////////////////freee user //////////////////////////////\n\n{\n  \"fullName\": \"Free User\",\n  \"email\": \"freeuser@example.com\",\n  \"phone\": \"+11111111111\",\n  \"username\": \"freeuser\",\n  \"password\": \"Password123!\",\n  \"dateOfBirth\": \"2000-01-01T00:00:00.000Z\",\n  \"role\": \"user\"\n}\n\n\n\n\n"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "admin",
+					"item": [
+						{
+							"name": "Admin – Update User Membership",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"membershipTier\": \"vip\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users/{{userId}}/membership",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users",
+										"{{userId}}",
+										"membership"
+									],
+									"variable": [
+										{
+											"key": "userId",
+											"value": "{{userId}}",
+											"description": "Target user id"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – List Users",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/users?page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Get User By Id",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/users/{{userId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users",
+										"{{userId}}"
+									],
+									"variable": [
+										{
+											"key": "userId",
+											"value": "{{userId}}",
+											"description": "Target user id"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Updated Test User\",\n  \"phone\": \"+1111111111\"\n//   \"username\": \"testuser\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Settings",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"theme\": \"light\",\n  \"language\": \"en-US\"\n}\n\n\n// {\n//   \"language\": \"en-US\"\n// }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/settings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"settings"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Linked Accounts",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/linked-accounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"linked-accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Link Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//     \"provider\": \"google\",\n//     \"providerId\": \"google-oauth-id-123\",\n//     \"email\": \"john-google@example.com\"\n// }\n\n\n// {\n//     \"provider\": \"facebook\",\n//     \"providerId\": \"fb-id-123\",\n//     \"email\": \"john.fb@example.com\"\n// }\n\n\n{\n  \"provider\": \"apple\",\n  \"providerId\": \"apple-id-123\",\n  \"email\": \"john.apple@example.com\"\n}\n"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/linked-accounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"linked-accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unlink Account",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// (Replace google with facebook or apple as needed.)"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/linked-accounts/:provider",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"linked-accounts",
+								":provider"
+							],
+							"variable": [
+								{
+									"key": "provider",
+									"value": "apple"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deactivate Me",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"fullName\": \"Test User\",\n//   \"email\": \"testuser@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"testuser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"1998-01-01T00:00:00.000Z\",\n//   \"role\": \"user\"\n// }\n\n\n\n// {\n//   \"fullName\": \"Referred User\",\n//   \"email\": \"referred@example.com\",\n//   \"phone\": \"+1234567890\",\n//   \"username\": \"referreduser\",\n//   \"password\": \"Password123!\",\n//   \"dateOfBirth\": \"2001-01-01T00:00:00.000Z\",\n//   \"role\": \"user\",\n//   \"brokerCode\": \"SSL-8AZYFSCA\"\n// }\n\n\n/////////////////////////////////////freee user //////////////////////////////\n\n{\n  \"fullName\": \"Free User\",\n  \"email\": \"freeuser@example.com\",\n  \"phone\": \"+11111111111\",\n  \"username\": \"freeuser\",\n  \"password\": \"Password123!\",\n  \"dateOfBirth\": \"2000-01-01T00:00:00.000Z\",\n  \"role\": \"user\"\n}\n\n\n\n\n"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/deactivate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"deactivate"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Membership",
+			"item": [
+				{
+					"name": "Admin",
+					"item": [
+						{
+							"name": "Get all plans (including inactive)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/memberships/admin/plans",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"memberships",
+										"admin",
+										"plans"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create a new plan (dev only)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "// {\r\n//     \"name\": \"VIP Annual\",\r\n//     \"key\": \"vip\",\r\n//     \"priceMonthly\": 80,\r\n//     \"currency\": \"USD\",\r\n//     \"description\": \"VIP, billed annually (discounted)\",\r\n//     \"benefits\": [\r\n//         \"All VIP perks\",\r\n//         \"Annual billing discount\"\r\n//     ]\r\n// }\r\n////////////////////////////////////paind one////////////////////////////////////////\r\n// {\r\n//     \"name\": \"Paid Membership\",\r\n//     \"key\": \"paid\",\r\n//     \"priceMonthly\": 24,\r\n//     \"currency\": \"USD\",\r\n//     \"description\": \"Unlock premium SSL features & PTM discounts.\",\r\n//     \"benefits\": [\r\n//         \"Premium founder content\",\r\n//         \"Business & lifestyle coaching\",\r\n//         \"Virtual & in-person networking events\",\r\n//         \"PTM-powered nationwide discounts\"\r\n//     ]\r\n// }\r\n\r\n\r\n\r\n// ////////////////////////////////////////free one////////////////////////////////////////\r\n{\r\n    \"name\": \"Free\",\r\n    \"key\": \"free\",\r\n    \"priceMonthly\": 0,\r\n    \"currency\": \"USD\",\r\n    \"description\": \"Basic SSL access with limited content.\",\r\n    \"benefits\": [\r\n        \"Basic motivational content\",\r\n        \"Lifestyle tips\",\r\n        \"Limited Skool community access\"\r\n    ]\r\n}\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/memberships/admin/plans",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"memberships",
+										"admin",
+										"plans"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update existing plan",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"isActive\": false\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/memberships/admin/plans/<planId>",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"memberships",
+										"admin",
+										"plans",
+										"<planId>"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Public: Get active plans",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/plans",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								"plans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Auth: Get my membership",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Auth: Subscribe to a plan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\r\n//     \"planKey\": \"paid\"\r\n// }\r\n\r\n\r\n{\r\n    \"planKey\": \"vip\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/memberships/subscribe",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								"subscribe"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Broker",
+			"item": [
+				{
+					"name": "admin",
+					"item": [
+						{
+							"name": "Admin – List Brokers",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/brokers/admin?status=approved&page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"brokers",
+										"admin"
+									],
+									"query": [
+										{
+											"key": "status",
+											"value": "approved"
+										},
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Get Broker By Id",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/brokers/admin/{{brokerId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"brokers",
+										"admin",
+										"{{brokerId}}"
+									],
+									"variable": [
+										{
+											"key": "brokerId",
+											"value": "{{brokerId}}",
+											"description": "Target broker id"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Update Broker Status",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"approved\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/brokers/admin/{{brokerId}}/status",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"brokers",
+										"admin",
+										"{{brokerId}}",
+										"status"
+									],
+									"variable": [
+										{
+											"key": "brokerId",
+											"value": "{{brokerId}}",
+											"description": "Target broker id"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Apply As Broker",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"  const jsonData = pm.response.json();",
+									"  if (jsonData && jsonData.data) {",
+									"    const broker = jsonData.data;",
+									"    if (broker._id) {",
+									"      pm.collectionVariables.set('brokerId', broker._id);",
+									"    }",
+									"  }",
+									"}",
+									"pm.test('Broker apply request succeeded', function () {",
+									"  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"I want to sell SSL memberships.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/brokers/apply",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"brokers",
+								"apply"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Broker Referrals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/brokers/me/referrals?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"brokers",
+								"me",
+								"referrals"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Broker Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/brokers/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"brokers",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Broker Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/brokers/me/dashboard",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"brokers",
+								"me",
+								"dashboard"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Events",
+			"item": [
+				{
+					"name": "admin",
+					"item": [
+						{
+							"name": "Admin – Get Event By Id",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/events/admin/{{eventId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"events",
+										"admin",
+										"{{eventId}}"
+									],
+									"variable": [
+										{
+											"key": "eventId",
+											"value": "{{eventId}}",
+											"description": "Event ID to fetch (admin)"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – List Events",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/events/admin?page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"events",
+										"admin"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Create Event",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201 || pm.response.code === 200) {",
+											"  const jsonData = pm.response.json();",
+											"  if (jsonData && jsonData.data) {",
+											"    const event = jsonData.data;",
+											"    if (event._id) {",
+											"      pm.collectionVariables.set('eventId', event._id);",
+											"    }",
+											"  }",
+											"}",
+											"",
+											"pm.test('Admin create event succeeded', function () {",
+											"  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "// {\n//   \"title\": \"Luxury Miami Retreat\",\n//   \"description\": \"3-day luxury and business mastermind retreat in Miami.\",\n//   \"location\": \"Miami, FL\",\n//   \"isOnline\": false,\n//   \"startAt\": \"2025-01-10T10:00:00.000Z\",\n//   \"endAt\": \"2025-01-12T18:00:00.000Z\",\n//   \"type\": \"retreat\",\n//   \"accessTier\": \"vip\",\n//   \"capacity\": 50,\n//   \"tags\": [\"luxury\", \"retreat\", \"founders\"],\n//   \"coverImageUrl\": \"https://example.com/images/miami-retreat.jpg\",\n//   \"isPublished\": true\n// }\n\n\n///////////////////////////////////////2nd feed ////////////////////////////////////////////////////////\n// {\n//   \"title\": \"VIP Dubai Luxury Networking Night\",\n//   \"description\": \"Exclusive rooftop event with SSL founders and high-end investors.\",\n//   \"location\": \"Dubai Marina, UAE\",\n//   \"isOnline\": false,\n//   \"startAt\": \"2025-02-10T18:00:00.000Z\",\n//   \"endAt\": \"2025-02-10T23:00:00.000Z\",\n//   \"type\": \"networking\",\n//   \"accessTier\": \"vip\",\n//   \"capacity\": 100,\n//   \"tags\": [\"luxury\", \"vip\", \"networking\"],\n//   \"coverImageUrl\": \"https://example.com/images/dubai-vip-night.jpg\",\n//   \"isPublished\": true\n// }\n\n\n///////////////////////////////////////free tries//////////////////////////////////////////\n{\n    \"title\": \"Free Online Mindset Session\",\n    \"description\": \"Introductory session on money mindset and luxury lifestyle.\",\n    \"location\": \"Online\",\n    \"isOnline\": true,\n    \"joinLink\": \"https://zoom.us/j/1234567890\",\n    \"startAt\": \"2025-02-05T18:00:00.000Z\",\n    \"endAt\": \"2025-02-05T19:30:00.000Z\",\n    \"type\": \"business\",\n    \"accessTier\": \"free\",\n    \"capacity\": 500,\n    \"tags\": [\n        \"mindset\",\n        \"intro\"\n    ],\n    \"isPublished\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/events/admin",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"events",
+										"admin"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Update Event",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Luxury Miami Retreat (Updated)\",\n  \"isPublished\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/events/admin/{{eventId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"events",
+										"admin",
+										"{{eventId}}"
+									],
+									"variable": [
+										{
+											"key": "eventId",
+											"value": "{{eventId}}",
+											"description": "Event ID to update"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin – Get Event RSVPs",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/events/admin/{{eventId}}/rsvps?page=1&limit=50",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"events",
+										"admin",
+										"{{eventId}}",
+										"rsvps"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "50"
+										}
+									],
+									"variable": [
+										{
+											"key": "eventId",
+											"value": "{{eventId}}",
+											"description": "Event ID to list RSVPs for"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Public – Get Upcoming Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/events/public/upcoming?page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"events",
+								"public",
+								"upcoming"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User – Get Upcoming Events (by membership tier)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/events?page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"events"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User – Get Event Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/events/{{eventId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"events",
+								"{{eventId}}"
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "{{eventId}}",
+									"description": "Event ID to fetch"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User – RSVP to Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"going\",\n  \"remindersEnabled\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/events/{{eventId}}/rsvp",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"events",
+								"{{eventId}}",
+								"rsvp"
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "{{eventId}}",
+									"description": "Event ID to RSVP for"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User – Get My RSVPs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/events/me/rsvps?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"events",
+								"me",
+								"rsvps"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Discounts",
+			"item": [
+				{
+					"name": "Public",
+					"item": [
+						{
+							"name": "Get Discount Categories",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/public/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"public",
+										"categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get PTM Info",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/public/ptm-info",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"public",
+										"ptm-info"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "User",
+					"item": [
+						{
+							"name": "List Discount Offers (User)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "List Nearby Discount Offers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/nearby?lat=24.8607&lng=67.0011&radiusKm=10",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"nearby"
+									],
+									"query": [
+										{
+											"key": "lat",
+											"value": "24.8607"
+										},
+										{
+											"key": "lng",
+											"value": "67.0011"
+										},
+										{
+											"key": "radiusKm",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Discount Offer Details",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Redeem Discount Offer",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/:id/redeem",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										":id",
+										"redeem"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin",
+					"item": [
+						{
+							"name": "Admin - List Discount Offers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/admin/offers",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"admin",
+										"offers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Create Discount Offer",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"PTM - McDonald's 10% Off\",\n  \"merchantName\": \"McDonald's\",\n  \"category\": \"dining\",\n  \"description\": \"10% off on your total bill at participating locations.\",\n  \"terms\": \"Valid only at participating locations. One use per day.\",\n  \"redemptionType\": \"code\",\n  \"code\": \"SSL-MCD-10\",\n  \"accessTier\": \"paid\",\n  \"source\": \"ptm\",\n  \"isActive\": true,\n  \"locations\": [\n    {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        67.0011,\n        24.8607\n      ],\n      \"address\": \"Some McDonald's, Karachi\",\n      \"city\": \"Karachi\",\n      \"country\": \"PK\"\n    }\n  ],\n  \"tags\": [\n    \"food\",\n    \"burger\",\n    \"fast-food\"\n  ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/discounts/admin/offers",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"admin",
+										"offers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Get Discount Offer By ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/discounts/admin/offers/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"admin",
+										"offers",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Update Discount Offer",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"description\": \"Updated description for the offer\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/discounts/admin/offers/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"discounts",
+										"admin",
+										"offers",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Coaching",
+			"item": [
+				{
+					"name": "Public",
+					"item": [
+						{
+							"name": "List Active Founders",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/founders/public",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"founders",
+										"public"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Founder By Slug",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/founders/ava-monroe",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"founders",
+										"ava-monroe"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "User",
+					"item": [
+						{
+							"name": "List Coaching Content (User)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer{{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/content",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"content"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Coaching Content Details",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/content/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"content",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "69368092e8c8fd4db64f0bfc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "List Coaching Sessions (User)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer{{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/sessions",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"sessions"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Coaching Session Details",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/sessions/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"sessions",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "6936a1a982762da724beba24"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Book Coaching Session",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/sessions/:booking id/book",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"sessions",
+										":booking id",
+										"book"
+									],
+									"variable": [
+										{
+											"key": "booking id",
+											"value": "6936a1a982762da724beba24"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get My Coaching Bookings",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{authToken}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/me/bookings",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"me",
+										"bookings"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Admin",
+					"item": [
+						{
+							"name": "Admin - List Founders",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/founders",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"founders"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Create Founder",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "// {\n//     \"name\": \"Sunil Gadtuala\",\n//     \"slug\": \"sunil-gadtuala\",\n//     \"title\": \"PTM Marketing & Consulting\",\n//     \"industry\": \"Marketing & Distribution\",\n//     \"bio\": \"Sunil is the PTM guy featured in exotic luxury settings around the world, showing how strategic partnerships and distribution can unlock global opportunities.\",\n//     \"expertise\": [\n//         \"Marketing\",\n//         \"Distribution\",\n//         \"Lifestyle Branding\"\n//     ],\n//     \"avatarUrl\": \"https://source.unsplash.com/random/400x400/?marketing,luxury\",\n//     \"heroImageUrl\": \"https://source.unsplash.com/random/1200x800/?luxury,beach\",\n//     \"socials\": {\n//         \"instagram\": \"https://instagram.com/sunil_ptm\",\n//         \"website\": \"https://ptm.example.com\"\n//     },\n//     \"isActive\": true\n// }\n// {\n//     \"name\": \"Russell Davis\",\n//     \"slug\": \"russell-davis\",\n//     \"title\": \"Luxury Real Estate Investor\",\n//     \"industry\": \"Real Estate\",\n//     \"bio\": \"Russell is the real estate powerhouse of SSL, specializing in high-end property deals and teaching members how to build wealth through bricks and mortar.\",\n//     \"expertise\": [\n//         \"Real Estate Investing\",\n//         \"Wealth Building\",\n//         \"Luxury Property\"\n//     ],\n//     \"avatarUrl\": \"https://source.unsplash.com/random/400x400/?realtor,luxury\",\n//     \"heroImageUrl\": \"https://source.unsplash.com/random/1200x800/?luxury,real-estate\",\n//     \"socials\": {\n//         \"instagram\": \"https://instagram.com/russell_realestate\",\n//         \"website\": \"https://russell-estates.example.com\"\n//     },\n//     \"isActive\": true\n// }\n// {\n//     \"name\": \"Guy Fortt\",\n//     \"slug\": \"guy-fortt\",\n//     \"title\": \"Entrepreneur & Producer\",\n//     \"industry\": \"Business & Entertainment\",\n//     \"bio\": \"Guy blends business, storytelling, and entertainment, mentoring SSL members on how to build a powerful personal brand and create opportunities in media.\",\n//     \"expertise\": [\n//         \"Entrepreneurship\",\n//         \"Film & Production\",\n//         \"Personal Branding\"\n//     ],\n//     \"avatarUrl\": \"https://source.unsplash.com/random/400x400/?entrepreneur,studio\",\n//     \"heroImageUrl\": \"https://source.unsplash.com/random/1200x800/?film,lights\",\n//     \"socials\": {\n//         \"instagram\": \"https://instagram.com/guyfortt\",\n//         \"website\": \"https://guyfortt.example.com\"\n//     },\n//     \"isActive\": true\n// }\n// {\n//     \"name\": \"Calvin Richardson\",\n//     \"slug\": \"calvin-richardson\",\n//     \"title\": \"Artist & Entertainment Mogul\",\n//     \"industry\": \"Music & Entertainment\",\n//     \"bio\": \"Calvin brings the entertainment and music perspective, teaching SSL members how to turn creativity into consistent income and long-term brand power.\",\n//     \"expertise\": [\n//         \"Music Business\",\n//         \"Entertainment\",\n//         \"Creative Monetization\"\n//     ],\n//     \"avatarUrl\": \"https://source.unsplash.com/random/400x400/?music,artist\",\n//     \"heroImageUrl\": \"https://source.unsplash.com/random/1200x800/?concert,luxury\",\n//     \"socials\": {\n//         \"instagram\": \"https://instagram.com/calvin_ssl\",\n//         \"website\": \"https://calvinrichardson.example.com\"\n//     },\n//     \"isActive\": true\n// }\n// {\n//     \"name\": \"Ava Monroe\",\n//     \"slug\": \"ava-monroe\",\n//     \"title\": \"High-Performance Mindset Coach\",\n//     \"industry\": \"Coaching & Mindset\",\n//     \"bio\": \"Ava is a guest mentor who focuses on mindset, emotional discipline, and daily systems so SSL members can actually execute on the luxury lifestyle they desire.\",\n//     \"expertise\": [\n//         \"Mindset Coaching\",\n//         \"High Performance\",\n//         \"Habits & Discipline\"\n//     ],\n//     \"avatarUrl\": \"https://source.unsplash.com/random/400x400/?coach,businesswoman\",\n//     \"heroImageUrl\": \"https://source.unsplash.com/random/1200x800/?luxury,lifestyle\",\n//     \"socials\": {\n//         \"instagram\": \"https://instagram.com/ava_monroe\",\n//         \"website\": \"https://avamonroe.example.com\"\n//     },\n//     \"isActive\": true\n// }\n\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/founders",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"founders"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Update Founder",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Updated Title for Founder\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/founders/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"founders",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "693678dbe8c8fd4db64f0bee"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - List Coaching Content",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/content",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"content"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Create Coaching Content",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"How to Think Like a Luxury Entrepreneur\",\n  \"slug\": \"ava-monroe\",\n  \"type\": \"video\",\n  \"summary\": \"Mindset breakdown by one of the SSL founders.\",\n  \"videoUrl\": \"https://www.youtube.com/watch?v=nkjEQ5QORuE&list=RDGf5yYICFJMg&index=22\",\n  \"thumbnailUrl\": \"https://example.com/thumb.jpg\",\n  \"accessTier\": \"paid\",\n  \"isPublished\": true,\n  \"tags\": [\n    \"mindset\",\n    \"luxury\",\n    \"entrepreneurship\"\n  ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/content",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"content"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Update Coaching Content",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"summary\": \"Updated summary\",\n  \"isPublished\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/content/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"content",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - List Coaching Sessions",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/sessions",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"sessions"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Create Coaching Session",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "// {\n//   \"title\": \"VIP 1:1 Strategy Call\",\n//   \"founder\": \"6936785be8c8fd4db64f0bde\",\n//   \"type\": \"one-on-one\",\n//   \"description\": \"High-touch strategic planning call for VIP members.\",\n//   \"startAt\": \"2025-02-10T18:00:00.000Z\",\n//   \"endAt\": \"2025-02-10T19:00:00.000Z\",\n//   \"accessTier\": \"vip\",\n//   \"maxParticipants\": 1,\n//   \"isPublished\": true,\n//   \"isBookable\": true\n// }\n////////////////////////////////////////////////////////////////////////////\n// {\n//     \"title\": \"VIP 1:1 Growth Blueprint Call\",\n//     \"founder\": \"6936785be8c8fd4db64f0bde\",\n//     \"type\": \"one-on-one\",\n//     \"description\": \"Personalized growth roadmap tailored to VIP member goals.\",\n//     \"startAt\": \"2025-12-15T18:00:00.000Z\",\n//     \"endAt\": \"2025-12-15T19:00:00.000Z\",\n//     \"accessTier\": \"vip\",\n//     \"maxParticipants\": 1,\n//     \"isPublished\": true,\n//     \"isBookable\": true\n// }\n//////////////////////////////////////////////////////////////////////////////////\n// {\n//     \"title\": \"VIP 1:1 Business Model Review\",\n//     \"founder\": \"6936785be8c8fd4db64f0bde\",\n//     \"type\": \"one-on-one\",\n//     \"description\": \"Deep review of your business model with actionable improvements.\",\n//     \"startAt\": \"2025-12-22T17:00:00.000Z\",\n//     \"endAt\": \"2025-12-22T18:00:00.000Z\",\n//     \"accessTier\": \"vip\",\n//     \"maxParticipants\": 1,\n//     \"isPublished\": true,\n//     \"isBookable\": true\n// }\n//////////////////////////////////////////////////////////////////////////////////\n{\n    \"title\": \"VIP 1:1 Branding & Positioning Session\",\n    \"founder\": \"6936785be8c8fd4db64f0bde\",\n    \"type\": \"one-on-one\",\n    \"description\": \"Clarify your niche, messaging, and premium brand positioning.\",\n    \"startAt\": \"2026-01-05T18:00:00.000Z\",\n    \"endAt\": \"2026-01-05T19:00:00.000Z\",\n    \"accessTier\": \"vip\",\n    \"maxParticipants\": 1,\n    \"isPublished\": true,\n    \"isBookable\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/sessions",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"sessions"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Admin - Update Coaching Session",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"description\": \"Updated session description\",\n  \"isBookable\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/coaching/admin/sessions/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"coaching",
+										"admin",
+										"sessions",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": ""
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:4000/api",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "brokerId",
+			"value": ""
+		},
+		{
+			"key": "eventId",
+			"value": ""
+		}
+	]
+}
