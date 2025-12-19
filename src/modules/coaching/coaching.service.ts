@@ -16,6 +16,9 @@ import type { MembershipTier } from "../user/user.model";
 import { AppError } from "../../utils/AppError";
 import { Types } from "mongoose";
 
+const founderPublicFields =
+  "name slug title industry bio expertise avatarUrl heroImageUrl socials isActive email";
+
 export const coachingService = {
   // ---------- FOUNDERS (PUBLIC + ADMIN) ----------
 
@@ -114,7 +117,7 @@ export const coachingService = {
 
     const [items, total] = await Promise.all([
       CoachingContent.find(query)
-        .populate("founder")
+        .populate({ path: "founder", select: founderPublicFields })
         .sort({ publishedAt: -1, createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -131,7 +134,10 @@ export const coachingService = {
   },
 
   async getContentForUserById(id: string, userTier: MembershipTier) {
-    const content = await CoachingContent.findById(id).populate("founder");
+    const content = await CoachingContent.findById(id).populate({
+      path: "founder",
+      select: founderPublicFields,
+    });
     if (!content || !content.isPublished) {
       throw new AppError("Coaching content not found", 404);
     }
@@ -164,7 +170,7 @@ export const coachingService = {
 
     const [items, total] = await Promise.all([
       CoachingContent.find(query)
-        .populate("founder")
+        .populate({ path: "founder", select: founderPublicFields })
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -192,6 +198,18 @@ export const coachingService = {
       throw new AppError("Slug already in use", 400);
     }
 
+    const durationSeconds =
+      payload.durationSeconds === undefined
+        ? undefined
+        : payload.durationSeconds === null
+        ? null
+        : Math.max(0, payload.durationSeconds);
+
+    const viewsCount =
+      payload.viewsCount === undefined
+        ? undefined
+        : Math.max(0, payload.viewsCount ?? 0);
+
     const content = await CoachingContent.create({
       title: payload.title,
       slug: payload.slug.toLowerCase(),
@@ -208,6 +226,8 @@ export const coachingService = {
           ? new Date()
           : payload.publishedAt,
       tags: payload.tags ?? [],
+      durationSeconds,
+      viewsCount,
     });
 
     return content;
@@ -218,10 +238,27 @@ export const coachingService = {
       updates.slug = updates.slug.toLowerCase();
     }
 
-    const content = await CoachingContent.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    }).populate("founder");
+    const sanitizedUpdates: Partial<ICoachingContent> = { ...updates };
+
+    if (updates.durationSeconds !== undefined) {
+      sanitizedUpdates.durationSeconds =
+        updates.durationSeconds === null
+          ? null
+          : Math.max(0, updates.durationSeconds);
+    }
+
+    if (updates.viewsCount !== undefined) {
+      sanitizedUpdates.viewsCount = Math.max(0, updates.viewsCount ?? 0);
+    }
+
+    const content = await CoachingContent.findByIdAndUpdate(
+      id,
+      sanitizedUpdates,
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).populate({ path: "founder", select: founderPublicFields });
 
     if (!content) {
       throw new AppError("Coaching content not found", 404);
@@ -268,7 +305,7 @@ export const coachingService = {
 
     const [items, total] = await Promise.all([
       CoachingSession.find(query)
-        .populate("founder")
+        .populate({ path: "founder", select: founderPublicFields })
         .sort({ startAt: 1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -285,7 +322,10 @@ export const coachingService = {
   },
 
   async getSessionForUserById(id: string, userTier: MembershipTier) {
-    const session = await CoachingSession.findById(id).populate("founder");
+    const session = await CoachingSession.findById(id).populate({
+      path: "founder",
+      select: founderPublicFields,
+    });
     if (!session || !session.isPublished) {
       throw new AppError("Coaching session not found", 404);
     }
@@ -355,7 +395,7 @@ export const coachingService = {
       CoachingSessionBooking.find({ user: userId })
         .populate({
           path: "session",
-          populate: { path: "founder" },
+          populate: { path: "founder", select: founderPublicFields },
         })
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
@@ -398,7 +438,7 @@ export const coachingService = {
 
     const [items, total] = await Promise.all([
       CoachingSession.find(query)
-        .populate("founder")
+        .populate({ path: "founder", select: founderPublicFields })
         .sort({ startAt: 1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -447,7 +487,7 @@ export const coachingService = {
     const session = await CoachingSession.findByIdAndUpdate(id, updates, {
       new: true,
       runValidators: true,
-    }).populate("founder");
+    }).populate({ path: "founder", select: founderPublicFields });
 
     if (!session) {
       throw new AppError("Coaching session not found", 404);

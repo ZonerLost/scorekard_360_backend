@@ -13,6 +13,7 @@ export interface IFounder extends Document {
   slug: string; // e.g. "sunil-gadtuala"
   title?: string; // e.g. "Real Estate Investor"
   industry?: string; // e.g. "Real Estate"
+  email?: string;
   bio: string;
   expertise: string[];
   avatarUrl?: string;
@@ -33,6 +34,7 @@ const founderSchema = new Schema<IFounder>(
     slug: { type: String, required: true, unique: true, lowercase: true },
     title: { type: String, trim: true },
     industry: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
     bio: { type: String, required: true },
     expertise: {
       type: [String],
@@ -69,6 +71,8 @@ export interface ICoachingContent extends Document {
   isPublished: boolean;
   publishedAt?: Date;
   tags: string[];
+  durationSeconds?: number | null;
+  viewsCount?: number;
 }
 
 const coachingContentSchema = new Schema<ICoachingContent>(
@@ -94,6 +98,8 @@ const coachingContentSchema = new Schema<ICoachingContent>(
     isPublished: { type: Boolean, default: false },
     publishedAt: { type: Date },
     tags: { type: [String], default: [] },
+    durationSeconds: { type: Number, min: 0, default: null },
+    viewsCount: { type: Number, min: 0, default: 0 },
   },
   { timestamps: true }
 );

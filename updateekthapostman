@@ -1,0 +1,1911 @@
+{
+	"info": {
+		"_postman_id": "a27f0ba1-d77f-42eb-992d-e8c81f22e333",
+		"name": "Ektaa API (Local)",
+		"description": "Postman collection for Ektaa backend: Auth, Users (me), Admin",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40710229",
+		"_collection_link": "https://rootflex.postman.co/workspace/Ectha-api~e906213c-9a1a-4282-ac3a-a31b0b4db11d/collection/40710229-a27f0ba1-d77f-42eb-992d-e8c81f22e333?action=share&source=collection_link&creator=40710229"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Register: status code is 201', function () {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"let json;",
+									"try { json = pm.response.json(); } catch(e) {}",
+									"if (json && json.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"rashidiyaoo7@gmail.com\",\n  \"fullName\": \"Rashid\",\n  \"password\": \"Passw0rd!\",\n  \"role\": \"student\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Creates a new user (student/counselor). Sets refresh cookie and returns accessToken."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Register: status code is 201', function () {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"let json;",
+									"try { json = pm.response.json(); } catch(e) {}",
+									"if (json && json.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin1@example.com\",\n    \"password\": \"Passw0rd!\",\n    \"role\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Creates a new user (student/counselor). Sets refresh cookie and returns accessToken."
+					},
+					"response": []
+				},
+				{
+					"name": "Register counselor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Register: status code is 201', function () {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"let json;",
+									"try { json = pm.response.json(); } catch(e) {}",
+									"if (json && json.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"counselor\",\n    \"email\": \"counselor1@example.com\",\n    \"password\": \"Passw0rd!\",\n    \"role\": \"counselor\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Creates a new user (student/counselor). Sets refresh cookie and returns accessToken."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Login: status code is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"let json;",
+									"try { json = pm.response.json(); } catch(e) {}",
+									"if (json && json.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "///////////login student///////////////\n\n{\n    \"email\": \"rashidiyaoo7@gmail.com\",\n    \"password\": \"Passw0rd!\"\n}\n\n\n\n\n// /////////////////////  login consoler////////\n// {\n//     \"email\": \"abdulrabi249@gmail.com\",\n//     \"password\": \"Passw0rd!\"\n// }\n\n\n\n\n///////////login admin///////////////\n\n// {\n//   \"email\": \"admin@example.com\",\n//   \"password\": \"SuperSecure123\"\n// }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Logs in and sets refresh cookie. Returns { user, accessToken }."
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Refresh: status is 200', function(){",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"let json;",
+									"try { json = pm.response.json(); } catch(e) {}",
+									"if (json && json.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OTAwNWYxNmRlYmRhYzBlMDFhNzM0MzYiLCJyb2xlIjoic3R1ZGVudCIsImlhdCI6MTc2MTYzMjA4NCwiZXhwIjoxNzYxNjMyOTg0fQ.6ZRtcWkd_SBSBsjLOY4rcRRnEWSHCgodivdBC67O0gk\"  \n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/refresh",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"refresh"
+							]
+						},
+						"description": "Uses refresh cookie (preferred) or body.refreshToken to mint new accessToken."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Clears the refresh cookie."
+					},
+					"response": []
+				},
+				{
+					"name": "Password: Forgot",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"abdulrabi20021@gmail.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/password/forgot",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"password",
+								"forgot"
+							]
+						},
+						"description": "Sends reset link email. Always returns 200 { ok: true }."
+					},
+					"response": []
+				},
+				{
+					"name": "Password: Reset",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OTAwNWYxNmRlYmRhYzBlMDFhNzM0MzYiLCJ0eXAiOiJyZXNldCIsImlhdCI6MTc2MTYzNTQwOSwiZXhwIjoxNzYxNjM2MzA5fQ.pt8jp1Ksx0nd71e4xw96-I5OcNBdbC_F9M-fVpXrU0Y\",\n  \"newPassword\": \"NewPassw0rd!\",\n  \"confirmPassword\": \"NewPassw0rd!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/password/reset",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"password",
+								"reset"
+							]
+						},
+						"description": "Use token from email. Updates password."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify: Resend",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"abdulrabi20021@gmail.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/verify/resend",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"verify",
+								"resend"
+							]
+						},
+						"description": "Resends verification email if not verified."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify: GET /auth/verify/:token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/verify/{{verifyToken}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"verify",
+								"{{verifyToken}}"
+							]
+						},
+						"description": "Opens verification endpoint; you can also redirect to your frontend."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Google OAuth URL",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{baseUrl}}/google/calendar/connect-url",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"google",
+								"calendar",
+								"connect-url"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users – Me",
+			"item": [
+				{
+					"name": "List (public) consoler",
+					"item": [
+						{
+							"name": "get consoler",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/public/counselors",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"public",
+										"counselors"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get single (public)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/public/counselors/{{counselorId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"public",
+										"counselors",
+										"{{counselorId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "admin consoler",
+					"item": [
+						{
+							"name": "Get consoler",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/admin/counselors?status=pending&page=1&limit=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"counselors"
+									],
+									"query": [
+										{
+											"key": "status",
+											"value": "pending"
+										},
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get by id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/admin/counselors/{{consolerId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"counselors",
+										"{{consolerId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Verify consoler",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"action\": \"approve\",\r\n    \"reason\": \"Docs valid\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/counselors/{{consolerId}}/verify",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"counselors",
+										"{{consolerId}}",
+										"verify"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Me",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						},
+						"description": "Returns current user document (requires Bearer {{accessToken}})"
+					},
+					"response": []
+				},
+				{
+					"name": "upload profile picture",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/D:/download.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/avatar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"avatar"
+							]
+						},
+						"description": "Returns current user document (requires Bearer {{accessToken}})"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Personal",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Rashid\",\n  \"lastName\": \"testing\",\n  \"phone\": \"000-111-222333\",\n  \"backupEmail\": \"backup@example.com\",\n  \"twoFactorEnabled\": false,\n  \"address\": {\n    \"line1\": \"Near apple store banana street muhallah qadu\",\n    \"city\": \"Karachi\",\n    \"country\": \"PK\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/personal",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"personal"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student: Update Academic",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"academic\": {\n    \"gradeLevel\": \"11\",\n    \"gpa\": 2.96,\n    \"apIbCourses\": [\"AP Calc\", \"IB Physics\"],\n    \"satActScores\": \"SAT 1380\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/academic",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"academic"
+							]
+						},
+						"description": "Requires role=student"
+					},
+					"response": []
+				},
+				{
+					"name": "Student: Update Profile (personal/awards/volunteer/clubs)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"personal\": {\n    \"topColleges\": [\"MIT\",\"Stanford\",\"UCLA\"],\n    \"currentHighSchool\": \"Central High\",\n    \"extracurriculars\": [\"Robotics\",\"Debate\"],\n    \"intendedMajor\": \"Computer Science\",\n    \"academicInterests\": [\"AI\",\"Algorithms\"]\n  },\n  \"awards\": [ { \"title\": \"Science Fair Winner\", \"description\": \"Regional\", \"date\": \"2024-05-01\" } ],\n  \"volunteerWork\": [ { \"org\": \"Local Shelter\", \"role\": \"Volunteer\" } ],\n  \"clubsActivities\": [ { \"name\": \"Coding Club\", \"position\": \"Lead\" } ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"profile"
+							]
+						},
+						"description": "Requires role=student"
+					},
+					"response": []
+				},
+				{
+					"name": "Counselor: Update Profile",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bio\": \"10 years experience placing students at top schools\",\n  \"degree\": \"M.Ed.\",\n  \"subjects\": [\"Math\",\"Chemistry\"],\n  \"hourlyRate\": 80,\n  \"topPlacedColleges\": [\"Harvard\",\"Cornell\"],\n  \"certificationsAwards\": [\"NACAC Member\"],\n  \"specializedServices\": [\"Essay Review\",\"Interview Prep\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/counselor",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"counselor"
+							]
+						},
+						"description": "Requires role=counselor"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Payment Method",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"provider\": \"stripe\",\n  \"externalId\": \"acct_1XYZ...\",\n  \"isDefault\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/payment-method",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"payment-method"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"Passw0rd!\",\n  \"newPassword\": \"NewPassw0rd!\",\n  \"confirmPassword\": \"NewPassw0rd!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/change-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"change-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New Request",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/me/avatar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"avatar"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "List Users (admin only)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						},
+						"description": "Requires admin token"
+					},
+					"response": []
+				},
+				{
+					"name": "(Admin) Approve/activate service",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"isActive\": true,\r\n    \"status\": \"approved\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE}}/services/{{serviceId}}/approve",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"services",
+								"{{serviceId}}",
+								"approve"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Service Catalog",
+			"item": [
+				{
+					"name": "(Counselor) Create service",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"title\": \"US College Selection Consult\",\r\n  \"category\": \"college_selection\",\r\n  \"description\": \"60-min consult covering school list and fit.\",\r\n  \"basePrice\": 120,\r\n  \"durationMin\": 60,\r\n  \"location\": \"US/NY/New York\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "(Public) List services (filters/sort)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/services?category=college_selection&sort=price&page=1&limit=20 ",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "college_selection"
+								},
+								{
+									"key": "sort",
+									"value": "price"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20 "
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "(Public) Service details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/services/{{serviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services",
+								"{{serviceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "(Counselor) List my services",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/services/me/mine?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services",
+								"me",
+								"mine"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "(Counselor) Update a service",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"description\": \"Refined agenda + checklist\",\r\n    \"basePrice\": 140\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services/{{serviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services",
+								"{{serviceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "(Counselor) Delete a service",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/services/{{serviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"services",
+								"{{serviceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search (Services + Counselors together)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/search?q=college&category=college_selection&minRating=0&page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "college"
+								},
+								{
+									"key": "category",
+									"value": "college_selection"
+								},
+								{
+									"key": "minRating",
+									"value": "0"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Availability (Counselor)",
+			"item": [
+				{
+					"name": "Availability (Counselor)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"slotSizeMin\": 60,\r\n    \"weekly\": [\r\n        {\r\n            \"dow\": 1,\r\n            \"startMin\": 540,\r\n            \"endMin\": 960,\r\n            \"tz\": \"UTC\"\r\n        },\r\n        {\r\n            \"dow\": 3,\r\n            \"startMin\": 600,\r\n            \"endMin\": 1080,\r\n            \"tz\": \"UTC\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/availability/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"availability",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get counselor availability",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/availability/counselor/{{counselorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"availability",
+								"counselor",
+								"{{counselorId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Preview generated slots",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/availability/counselor/{{counselorId}}/preview?from=2025-11-01T00:00:00.000Z&to=2025-11-07T00:00:00.000Z&slotSizeMin=60",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"availability",
+								"counselor",
+								"{{counselorId}}",
+								"preview"
+							],
+							"query": [
+								{
+									"key": "from",
+									"value": "2025-11-01T00:00:00.000Z"
+								},
+								{
+									"key": "to",
+									"value": "2025-11-07T00:00:00.000Z"
+								},
+								{
+									"key": "slotSizeMin",
+									"value": "60"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-my-availability",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/availability/get-my-availability",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"availability",
+								"get-my-availability"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bookings",
+			"item": [
+				{
+					"name": "Reviews & Ratings",
+					"item": [
+						{
+							"name": "Create",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"counselorId\": \"690067618df722342e33048b\",\r\n    \"serviceId\": \"691c4e15ba4a892563beeb14\",\r\n    \"start\": \"2025-11-03T10:00:00.000Z\",\r\n    \"end\": \"2025-11-03T11:00:00.000Z\",\r\n    \"timezone\": \"UTC\"\r\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/:Booking ID/reviews",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										":Booking ID",
+										"reviews"
+									],
+									"variable": [
+										{
+											"key": "Booking ID",
+											"value": ""
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get mine reviews Studnet",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"counselorId\": \"690067618df722342e33048b\",\r\n    \"serviceId\": \"691c4e15ba4a892563beeb14\",\r\n    \"start\": \"2025-11-03T10:00:00.000Z\",\r\n    \"end\": \"2025-11-03T11:00:00.000Z\",\r\n    \"timezone\": \"UTC\"\r\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/:Booking ID/reviews/me",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										":Booking ID",
+										"reviews",
+										"me"
+									],
+									"variable": [
+										{
+											"key": "Booking ID",
+											"value": ""
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "consoler",
+					"item": [
+						{
+							"name": "List my bookings (counselor)",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"counselorId\": \"690067618df722342e33048b\",\r\n    \"serviceId\": \"6903430fbbde86713fa5f4f8\",\r\n    \"start\": \"2025-11-03T09:00:00.000Z\",\r\n    \"end\": \"2025-11-03T10:00:00.000Z\",\r\n    \"timezone\": \"UTC\"\r\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/me?role=counselor",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										"me"
+									],
+									"query": [
+										{
+											"key": "role",
+											"value": "counselor"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Counselor pending requests",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/me?role=counselor",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										"me"
+									],
+									"query": [
+										{
+											"key": "role",
+											"value": "counselor"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Counselor approves (and Meet link is created)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": ""
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/:BOOKING_ID/approve",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										":BOOKING_ID",
+										"approve"
+									],
+									"variable": [
+										{
+											"key": "BOOKING_ID",
+											"value": "693a6ca15ae9053b4b73a56c"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Counselor reject(and Meet link is created) Copy",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": ""
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/:BOOKING_ID/reject",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										":BOOKING_ID",
+										"reject"
+									],
+									"variable": [
+										{
+											"key": "BOOKING_ID",
+											"value": "693a6ca15ae9053b4b73a56c"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "students",
+					"item": [
+						{
+							"name": "List my bookings (student)",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE}}/bookings/me",
+									"host": [
+										"{{BASE}}"
+									],
+									"path": [
+										"bookings",
+										"me"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create booking (student only)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"counselorId\": \"69253e57cc0a36f9349583a2\",\r\n    // \"serviceId\": \"691c4e15ba4a892563beeb14\",\r\n    \"start\": \"2025-12-15T09:00:00.000Z\",\r\n    \"end\": \"2025-12-15T10:00:00.000Z\",\r\n    \"timezone\": \"UTC\",\r\n    \"paymentMethodId\": \"pm_card_visa\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Search open slots",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"counselorId\": \"69253e57cc0a36f9349583a2\",\r\n  \"from\": \"2025-12-15T00:00:00.000Z\",\r\n  \"to\": \"2025-12-18T00:00:00.000Z\",\r\n  \"slotSizeMin\": 60\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/bookings/availability/search",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"bookings",
+										"availability",
+										"search"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Payment",
+					"item": [
+						{
+							"name": "payment get",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": ""
+								},
+								"url": {
+									"raw": "{{baseUrl}}/payments/me",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"payments",
+										"me"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Complete booking (capture payment)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE}}/bookings/{{bookingId}}/complete",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								"{{bookingId}}",
+								"complete"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel booking (refund policy applied)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE}}/bookings/{{bookingId}}/cancel",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								"{{bookingId}}",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Recreate Google Meeting",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bookings/{{bookingId}}/meet/recreate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookings",
+								"{{bookingId}}",
+								"meet",
+								"recreate"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student multipart upload",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/D:/for music app flow.png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs/upload",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs",
+								"upload"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Fetch the booking",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bookings/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookings",
+								"{{bookingId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student presign (client direct)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"contentType\": \"application/pdf\",\r\n    \"ext\": \"pdf\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs/presign",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs",
+								"presign"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student presign (client url share)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"s3Key\": \"docs/69005f16debdac0e01a73436/6911c87c6a67f5ebfbbc2301/doc-1763458167453.pdf\",\r\n    \"url\": \"https://advicekrew-images.s3.us-east-1.amazonaws.com/docs/69005f16debdac0e01a73436/6911c87c6a67f5ebfbbc2301/doc-1763458167453.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIATQRBIELPUUHJN4EP%2F20251118%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251118T092927Z&X-Amz-Expires=900&X-Amz-Signature=9e7acfbb06e121262aef80360d2be2b051c989260dfdc9f0cecf94c38949a348&X-Amz-SignedHeaders=host%3Bx-amz-server-side-encryption&x-amz-checksum-crc32=AAAAAA%3D%3D&x-amz-sdk-checksum-algorithm=CRC32&x-id=PutObject\",\r\n    \"title\": \"My Essay.pdf\",\r\n    \"mimeType\": \"application/pdf\",\r\n    \"sizeBytes\": 123456\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs/share",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs",
+								"share"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student unshare docs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs/docs/:docId/unshare",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs",
+								"docs",
+								":docId",
+								"unshare"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								},
+								{
+									"key": "docId",
+									"value": "691c3a963e0e0a64cededfa1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Counselor feedback (link or S3 key)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/D:/download.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs/:docId/feedback/upload",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs",
+								":docId",
+								"feedback",
+								"upload"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								},
+								{
+									"key": "docId",
+									"value": "691c3e5f3e0e0a64cededfa2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List booking docs (student/counselor/admin)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"s3Key\": \"docs/69005f16debdac0e01a73436/6911c87c6a67f5ebfbbc2301/doc-1763458167453.pdf\",\r\n    \"url\": \"https://advicekrew-images.s3.us-east-1.amazonaws.com/docs/69005f16debdac0e01a73436/6911c87c6a67f5ebfbbc2301/doc-1763458167453.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIATQRBIELPUUHJN4EP%2F20251118%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251118T092927Z&X-Amz-Expires=900&X-Amz-Signature=9e7acfbb06e121262aef80360d2be2b051c989260dfdc9f0cecf94c38949a348&X-Amz-SignedHeaders=host%3Bx-amz-server-side-encryption&x-amz-checksum-crc32=AAAAAA%3D%3D&x-amz-sdk-checksum-algorithm=CRC32&x-id=PutObject\",\r\n    \"title\": \"My Essay.pdf\",\r\n    \"mimeType\": \"application/pdf\",\r\n    \"sizeBytes\": 123456\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE}}/bookings/:bookingId/docs",
+							"host": [
+								"{{BASE}}"
+							],
+							"path": [
+								"bookings",
+								":bookingId",
+								"docs"
+							],
+							"variable": [
+								{
+									"key": "bookingId",
+									"value": "6911c87c6a67f5ebfbbc2301"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Get my notifications",
+			"item": [
+				{
+					"name": "get notications every one",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?limit=20&read=false",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "read",
+									"value": "false"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Mark one notification as read",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/:notiifcation ID/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								":notiifcation ID",
+								"read"
+							],
+							"variable": [
+								{
+									"key": "notiifcation ID",
+									"value": "691eec89171b6738d61e9a07"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Mark all my notifications as read",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/read-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"read-all"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "verifyToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "resetToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
