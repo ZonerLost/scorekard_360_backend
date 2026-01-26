@@ -191,6 +191,15 @@ export const coachingService = {
       throw new AppError("title, slug and type are required", 400);
     }
 
+    if (
+      payload.founder !== undefined &&
+      payload.founder !== null &&
+      typeof payload.founder === "string" &&
+      !Types.ObjectId.isValid(payload.founder)
+    ) {
+      throw new AppError("Invalid founder id", 400);
+    }
+
     const exists = await CoachingContent.findOne({
       slug: payload.slug.toLowerCase(),
     });
@@ -236,6 +245,15 @@ export const coachingService = {
   async adminUpdateContent(id: string, updates: Partial<ICoachingContent>) {
     if (updates.slug) {
       updates.slug = updates.slug.toLowerCase();
+    }
+
+    if (
+      updates.founder !== undefined &&
+      updates.founder !== null &&
+      typeof updates.founder === "string" &&
+      !Types.ObjectId.isValid(updates.founder)
+    ) {
+      throw new AppError("Invalid founder id", 400);
     }
 
     const sanitizedUpdates: Partial<ICoachingContent> = { ...updates };
