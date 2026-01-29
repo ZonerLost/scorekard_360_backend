@@ -41,20 +41,22 @@ export const subscribeToPlan = asyncHandler(
       throw new AppError("Invalid or missing planKey", 400);
     }
 
-    const subscription = await membershipService.subscribeUserToPlan(
+    if (planKey === "free") {
+      await membershipService.subscribeUserToPlan(req.user.id, "free");
+      const data = await membershipService.getUserMembership(req.user.id);
+
+      return res.status(201).json(successResponse(data, "Subscription updated"));
+    }
+
+    const session = await membershipService.createStripeCheckoutSession(
       req.user.id,
       planKey
     );
 
-    const data = await membershipService.getUserMembership(req.user.id);
-
-    res.status(201).json(
+    return res.status(200).json(
       successResponse(
-        {
-          subscription,
-          membership: data,
-        },
-        "Subscription updated"
+        { checkoutUrl: session.url, sessionId: session.id },
+        "Checkout session created"
       )
     );
   }
@@ -69,8 +71,17 @@ export const adminGetPlans = asyncHandler(async (_req, res: Response) => {
 // ADMIN – create plan
 export const adminCreatePlan = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const { name, key, priceMonthly, currency, description, benefits } =
-      req.body as AdminCreatePlanInput;
+    const {
+      name,
+      key,
+      priceMonthly,
+      currency,
+      billingInterval,
+      description,
+      benefits,
+      stripeProductId,
+      stripePriceId,
+    } = req.body as AdminCreatePlanInput;
 
     if (!name || !key || priceMonthly === undefined) {
       throw new AppError("name, key and priceMonthly are required", 400);
@@ -81,8 +92,11 @@ export const adminCreatePlan = asyncHandler(
       key,
       priceMonthly,
       currency,
+      billingInterval,
       description,
       benefits,
+      stripeProductId,
+      stripePriceId,
     });
 
     res.status(201).json(successResponse(plan, "Membership plan created"));

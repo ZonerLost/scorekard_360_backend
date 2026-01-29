@@ -7,6 +7,7 @@ const founderSchema = new mongoose_1.Schema({
     slug: { type: String, required: true, unique: true, lowercase: true },
     title: { type: String, trim: true },
     industry: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
     bio: { type: String, required: true },
     expertise: {
         type: [String],
@@ -23,7 +24,6 @@ const founderSchema = new mongoose_1.Schema({
     },
     isActive: { type: Boolean, default: true },
 }, { timestamps: true });
-founderSchema.index({ slug: 1 }, { unique: true });
 exports.Founder = (0, mongoose_1.model)("Founder", founderSchema);
 const coachingContentSchema = new mongoose_1.Schema({
     title: { type: String, required: true, trim: true },
@@ -47,9 +47,10 @@ const coachingContentSchema = new mongoose_1.Schema({
     isPublished: { type: Boolean, default: false },
     publishedAt: { type: Date },
     tags: { type: [String], default: [] },
+    durationSeconds: { type: Number, min: 0, default: null },
+    viewsCount: { type: Number, min: 0, default: 0 },
 }, { timestamps: true });
 coachingContentSchema.index({ type: 1, accessTier: 1, isPublished: 1 });
-coachingContentSchema.index({ slug: 1 }, { unique: true });
 exports.CoachingContent = (0, mongoose_1.model)("CoachingContent", coachingContentSchema);
 const coachingSessionSchema = new mongoose_1.Schema({
     title: { type: String, required: true, trim: true },

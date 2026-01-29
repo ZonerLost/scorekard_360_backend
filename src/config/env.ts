@@ -25,6 +25,10 @@ export const env: {
   smtpPass: string;
   smtpFrom: string;
   frontendUrl: string;
+  STRIPE_SECRET_KEY: string;
+  STRIPE_WEBHOOK_SECRET: string;
+  APP_URL: string;
+  API_URL: string;
 } = {
   nodeEnv: (process.env.NODE_ENV as NodeEnv) || "development",
   port: Number(process.env.PORT) || 4000,
@@ -37,10 +41,14 @@ export const env: {
   adminFullName: process.env.ADMIN_FULL_NAME,
 
 
-   smtpHost: process.env.SMTP_HOST!,
+  smtpHost: process.env.SMTP_HOST!,
   smtpPort: Number(process.env.SMTP_PORT || 587),
   smtpUser: process.env.SMTP_USER!,
   smtpPass: process.env.SMTP_PASS!,
   smtpFrom: process.env.SMTP_FROM!,
   frontendUrl: process.env.FRONTEND_URL!,
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY!,
+  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET!,
+  APP_URL: process.env.APP_URL || "http://localhost:5173",
+  API_URL: process.env.API_URL || "http://localhost:4000",
 };

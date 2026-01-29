@@ -27,7 +27,7 @@ const requireAuth = async (req, _res, next) => {
             membershipTier: user.membershipTier,
         };
         // optional debug log:
-        // console.log("AUTH USER", req.user);
+        // console.log("AUTH USER", user);
         next();
     }
     catch (err) {

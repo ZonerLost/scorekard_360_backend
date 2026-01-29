@@ -17,6 +17,7 @@ export interface IUser extends Document {
   dateOfBirth: Date;
   role: UserRole;
   membershipTier: MembershipTier;
+  stripeCustomerId?: string;
 
   // New for Figma flows
   avatarUrl?: string;
@@ -77,6 +78,7 @@ const userSchema = new Schema<IUser>(
       enum: ["free", "paid", "vip"],
       default: "free",
     },
+    stripeCustomerId: { type: String, index: true },
 
     // New fields
     avatarUrl: { type: String },

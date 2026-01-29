@@ -27,12 +27,13 @@ exports.subscribeToPlan = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
     if (!planKey || !["free", "paid", "vip"].includes(planKey)) {
         throw new AppError_1.AppError("Invalid or missing planKey", 400);
     }
-    const subscription = await membership_service_1.membershipService.subscribeUserToPlan(req.user.id, planKey);
-    const data = await membership_service_1.membershipService.getUserMembership(req.user.id);
-    res.status(201).json((0, apiResponse_1.successResponse)({
-        subscription,
-        membership: data,
-    }, "Subscription updated"));
+    if (planKey === "free") {
+        await membership_service_1.membershipService.subscribeUserToPlan(req.user.id, "free");
+        const data = await membership_service_1.membershipService.getUserMembership(req.user.id);
+        return res.status(201).json((0, apiResponse_1.successResponse)(data, "Subscription updated"));
+    }
+    const session = await membership_service_1.membershipService.createStripeCheckoutSession(req.user.id, planKey);
+    return res.status(200).json((0, apiResponse_1.successResponse)({ checkoutUrl: session.url, sessionId: session.id }, "Checkout session created"));
 });
 // ADMIN – list all plans
 exports.adminGetPlans = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
@@ -41,7 +42,7 @@ exports.adminGetPlans = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
 });
 // ADMIN – create plan
 exports.adminCreatePlan = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
-    const { name, key, priceMonthly, currency, description, benefits } = req.body;
+    const { name, key, priceMonthly, currency, billingInterval, description, benefits, stripeProductId, stripePriceId, } = req.body;
     if (!name || !key || priceMonthly === undefined) {
         throw new AppError_1.AppError("name, key and priceMonthly are required", 400);
     }
@@ -50,8 +51,11 @@ exports.adminCreatePlan = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         key,
         priceMonthly,
         currency,
+        billingInterval,
         description,
         benefits,
+        stripeProductId,
+        stripePriceId,
     });
     res.status(201).json((0, apiResponse_1.successResponse)(plan, "Membership plan created"));
 });

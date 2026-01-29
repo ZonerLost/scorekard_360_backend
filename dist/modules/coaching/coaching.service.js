@@ -5,6 +5,7 @@ const coaching_model_1 = require("./coaching.model");
 const coaching_types_1 = require("./coaching.types");
 const AppError_1 = require("../../utils/AppError");
 const mongoose_1 = require("mongoose");
+const founderPublicFields = "name slug title industry bio expertise avatarUrl heroImageUrl socials isActive email";
 exports.coachingService = {
     // ---------- FOUNDERS (PUBLIC + ADMIN) ----------
     async listActiveFounders() {
@@ -80,7 +81,7 @@ exports.coachingService = {
         query.accessTier = { $in: tiers };
         const [items, total] = await Promise.all([
             coaching_model_1.CoachingContent.find(query)
-                .populate("founder")
+                .populate({ path: "founder", select: founderPublicFields })
                 .sort({ publishedAt: -1, createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit),
@@ -95,7 +96,10 @@ exports.coachingService = {
         };
     },
     async getContentForUserById(id, userTier) {
-        const content = await coaching_model_1.CoachingContent.findById(id).populate("founder");
+        const content = await coaching_model_1.CoachingContent.findById(id).populate({
+            path: "founder",
+            select: founderPublicFields,
+        });
         if (!content || !content.isPublished) {
             throw new AppError_1.AppError("Coaching content not found", 404);
         }
@@ -120,7 +124,7 @@ exports.coachingService = {
         }
         const [items, total] = await Promise.all([
             coaching_model_1.CoachingContent.find(query)
-                .populate("founder")
+                .populate({ path: "founder", select: founderPublicFields })
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit),
@@ -138,12 +142,26 @@ exports.coachingService = {
         if (!payload.title || !payload.slug || !payload.type) {
             throw new AppError_1.AppError("title, slug and type are required", 400);
         }
+        if (payload.founder !== undefined &&
+            payload.founder !== null &&
+            typeof payload.founder === "string" &&
+            !mongoose_1.Types.ObjectId.isValid(payload.founder)) {
+            throw new AppError_1.AppError("Invalid founder id", 400);
+        }
         const exists = await coaching_model_1.CoachingContent.findOne({
             slug: payload.slug.toLowerCase(),
         });
         if (exists) {
             throw new AppError_1.AppError("Slug already in use", 400);
         }
+        const durationSeconds = payload.durationSeconds === undefined
+            ? undefined
+            : payload.durationSeconds === null
+                ? null
+                : Math.max(0, payload.durationSeconds);
+        const viewsCount = payload.viewsCount === undefined
+            ? undefined
+            : Math.max(0, payload.viewsCount ?? 0);
         const content = await coaching_model_1.CoachingContent.create({
             title: payload.title,
             slug: payload.slug.toLowerCase(),
@@ -159,6 +177,8 @@ exports.coachingService = {
                 ? new Date()
                 : payload.publishedAt,
             tags: payload.tags ?? [],
+            durationSeconds,
+            viewsCount,
         });
         return content;
     },
@@ -166,10 +186,26 @@ exports.coachingService = {
         if (updates.slug) {
             updates.slug = updates.slug.toLowerCase();
         }
-        const content = await coaching_model_1.CoachingContent.findByIdAndUpdate(id, updates, {
+        if (updates.founder !== undefined &&
+            updates.founder !== null &&
+            typeof updates.founder === "string" &&
+            !mongoose_1.Types.ObjectId.isValid(updates.founder)) {
+            throw new AppError_1.AppError("Invalid founder id", 400);
+        }
+        const sanitizedUpdates = { ...updates };
+        if (updates.durationSeconds !== undefined) {
+            sanitizedUpdates.durationSeconds =
+                updates.durationSeconds === null
+                    ? null
+                    : Math.max(0, updates.durationSeconds);
+        }
+        if (updates.viewsCount !== undefined) {
+            sanitizedUpdates.viewsCount = Math.max(0, updates.viewsCount ?? 0);
+        }
+        const content = await coaching_model_1.CoachingContent.findByIdAndUpdate(id, sanitizedUpdates, {
             new: true,
             runValidators: true,
-        }).populate("founder");
+        }).populate({ path: "founder", select: founderPublicFields });
         if (!content) {
             throw new AppError_1.AppError("Coaching content not found", 404);
         }
@@ -201,7 +237,7 @@ exports.coachingService = {
         query.accessTier = { $in: tiers };
         const [items, total] = await Promise.all([
             coaching_model_1.CoachingSession.find(query)
-                .populate("founder")
+                .populate({ path: "founder", select: founderPublicFields })
                 .sort({ startAt: 1 })
                 .skip((page - 1) * limit)
                 .limit(limit),
@@ -216,7 +252,10 @@ exports.coachingService = {
         };
     },
     async getSessionForUserById(id, userTier) {
-        const session = await coaching_model_1.CoachingSession.findById(id).populate("founder");
+        const session = await coaching_model_1.CoachingSession.findById(id).populate({
+            path: "founder",
+            select: founderPublicFields,
+        });
         if (!session || !session.isPublished) {
             throw new AppError_1.AppError("Coaching session not found", 404);
         }
@@ -270,7 +309,7 @@ exports.coachingService = {
             coaching_model_1.CoachingSessionBooking.find({ user: userId })
                 .populate({
                 path: "session",
-                populate: { path: "founder" },
+                populate: { path: "founder", select: founderPublicFields },
             })
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
@@ -307,7 +346,7 @@ exports.coachingService = {
         }
         const [items, total] = await Promise.all([
             coaching_model_1.CoachingSession.find(query)
-                .populate("founder")
+                .populate({ path: "founder", select: founderPublicFields })
                 .sort({ startAt: 1 })
                 .skip((page - 1) * limit)
                 .limit(limit),
@@ -349,7 +388,7 @@ exports.coachingService = {
         const session = await coaching_model_1.CoachingSession.findByIdAndUpdate(id, updates, {
             new: true,
             runValidators: true,
-        }).populate("founder");
+        }).populate({ path: "founder", select: founderPublicFields });
         if (!session) {
             throw new AppError_1.AppError("Coaching session not found", 404);
         }
