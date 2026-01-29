@@ -30,9 +30,10 @@ exports.authService = {
             membershipTier: "free",
             // fullName / phone / dateOfBirth will be filled later via profile screen
         });
+        let referral = null;
         if (input.brokerCode) {
             try {
-                await broker_service_1.brokerService.handleReferralOnSignup(input.brokerCode, user._id.toString());
+                referral = await broker_service_1.brokerService.handleReferralOnSignup(input.brokerCode, user._id.toString());
             }
             catch (err) {
                 console.error("Failed to handle referral on signup", err);
@@ -42,6 +43,8 @@ exports.authService = {
         return {
             token,
             user: sanitizeUser(user),
+            userId: user._id.toString(),
+            referral,
         };
     },
     async login(input) {

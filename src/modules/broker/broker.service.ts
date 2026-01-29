@@ -124,7 +124,7 @@ export const brokerService = {
 
     if (!brokerProfile) {
       // invalid / unknown code: just ignore (or throw if you want)
-      return;
+      return null;
     }
 
     const exists = await BrokerReferral.findOne({
@@ -132,7 +132,7 @@ export const brokerService = {
       referredUser: new Types.ObjectId(newUserId),
     });
 
-    if (exists) return;
+    if (exists) return null;
 
     await BrokerReferral.create({
       broker: brokerProfile._id,
@@ -146,6 +146,14 @@ export const brokerService = {
     brokerProfile.totalEarnings += REFERRAL_ACTIVATION_AMOUNT;
     brokerProfile.availableBalance += REFERRAL_ACTIVATION_AMOUNT;
     await brokerProfile.save();
+
+    return {
+      brokerProfileId: brokerProfile._id.toString(),
+      brokerUserId: brokerProfile.user.toString(),
+      newUserId,
+      amount: REFERRAL_ACTIVATION_AMOUNT,
+      brokerCode,
+    };
   },
 
   // ---- Admin-side helpers ----

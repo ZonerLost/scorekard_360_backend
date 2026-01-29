@@ -102,14 +102,14 @@ exports.brokerService = {
         });
         if (!brokerProfile) {
             // invalid / unknown code: just ignore (or throw if you want)
-            return;
+            return null;
         }
         const exists = await broker_model_1.BrokerReferral.findOne({
             broker: brokerProfile._id,
             referredUser: new mongoose_1.Types.ObjectId(newUserId),
         });
         if (exists)
-            return;
+            return null;
         await broker_model_1.BrokerReferral.create({
             broker: brokerProfile._id,
             referredUser: newUserId,
@@ -121,6 +121,13 @@ exports.brokerService = {
         brokerProfile.totalEarnings += REFERRAL_ACTIVATION_AMOUNT;
         brokerProfile.availableBalance += REFERRAL_ACTIVATION_AMOUNT;
         await brokerProfile.save();
+        return {
+            brokerProfileId: brokerProfile._id.toString(),
+            brokerUserId: brokerProfile.user.toString(),
+            newUserId,
+            amount: REFERRAL_ACTIVATION_AMOUNT,
+            brokerCode,
+        };
     },
     // ---- Admin-side helpers ----
     async adminListBrokers(page = 1, limit = 20, status) {

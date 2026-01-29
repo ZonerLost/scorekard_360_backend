@@ -4,6 +4,7 @@ import { successResponse } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { brokerService } from "./broker.service";
+import { notificationService } from "../notifications/notification.service";
 import type { BrokerStatus } from "./broker.model";
 import type {
   AdminListBrokersQuery,
@@ -26,6 +27,39 @@ export const applyAsBroker = asyncHandler(
     res
       .status(201)
       .json(successResponse(profile, "Broker application submitted"));
+
+    const userId = req.user.id;
+    const profileId = profile._id.toString();
+    const brokerCode = profile.brokerCode;
+
+    setImmediate(() => {
+      notificationService.fireAndForget(
+        notificationService.notifyUser(
+          userId,
+          {
+            type: "broker",
+            level: "info",
+            title: "Broker application received",
+            message: "Thanks! We received your application and will review it soon.",
+            dedupeKey: `broker:apply:${userId}`,
+          },
+          { ignoreDuplicate: true }
+        ),
+        `broker:apply:${userId}`
+      );
+
+      notificationService.fireAndForget(
+        notificationService.notifyAdmins({
+          type: "broker",
+          level: "info",
+          title: "New broker application",
+          message: `New broker application submitted • userId: ${userId} • code: ${brokerCode}`,
+          data: { userId, brokerProfileId: profileId, brokerCode },
+          dedupeKey: `admin:broker-apply:${profileId}`,
+        }),
+        `admin:broker-apply:${profileId}`
+      );
+    });
   }
 );
 
@@ -115,5 +149,52 @@ export const adminUpdateBrokerStatus = asyncHandler(
       status
     );
     res.json(successResponse(broker, "Admin: broker status updated"));
+
+    const brokerUserField = (broker as unknown as { user?: unknown }).user;
+    const brokerUserId =
+      brokerUserField &&
+      typeof brokerUserField === "object" &&
+      brokerUserField !== null &&
+      "_id" in brokerUserField
+        ? String((brokerUserField as Record<string, unknown>)._id)
+        : typeof brokerUserField === "string"
+          ? brokerUserField
+          : null;
+
+    if (brokerUserId) {
+      setImmediate(() => {
+        if (status === "approved") {
+          notificationService.fireAndForget(
+            notificationService.notifyUser(
+              brokerUserId,
+              {
+                type: "broker",
+                level: "success",
+                title: "Broker approved",
+                message: "Congratulations! Your broker application has been approved.",
+                dedupeKey: `broker:status:approved:${brokerUserId}:${broker._id.toString()}`,
+              },
+              { ignoreDuplicate: true }
+            ),
+            `broker:status:approved:${brokerUserId}:${broker._id.toString()}`
+          );
+        } else if (status === "suspended") {
+          notificationService.fireAndForget(
+            notificationService.notifyUser(
+              brokerUserId,
+              {
+                type: "broker",
+                level: "warning",
+                title: "Broker suspended",
+                message: "Your broker account has been suspended. Please contact support if you believe this is a mistake.",
+                dedupeKey: `broker:status:suspended:${brokerUserId}:${broker._id.toString()}`,
+              },
+              { ignoreDuplicate: true }
+            ),
+            `broker:status:suspended:${brokerUserId}:${broker._id.toString()}`
+          );
+        }
+      });
+    }
   }
 );

@@ -4,6 +4,7 @@ import { successResponse } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { membershipService } from "./membership.service";
+import { notificationService } from "../notifications/notification.service";
 import type { MembershipTier } from "../user/user.model";
 import type {
   AdminCreatePlanInput,
@@ -45,7 +46,8 @@ export const subscribeToPlan = asyncHandler(
       await membershipService.subscribeUserToPlan(req.user.id, "free");
       const data = await membershipService.getUserMembership(req.user.id);
 
-      return res.status(201).json(successResponse(data, "Subscription updated"));
+      res.status(201).json(successResponse(data, "Subscription updated"));
+      return;
     }
 
     const session = await membershipService.createStripeCheckoutSession(
@@ -53,12 +55,32 @@ export const subscribeToPlan = asyncHandler(
       planKey
     );
 
-    return res.status(200).json(
+    res.status(200).json(
       successResponse(
         { checkoutUrl: session.url, sessionId: session.id },
         "Checkout session created"
       )
     );
+
+    const userId = req.user.id;
+    setImmediate(() => {
+      notificationService.fireAndForget(
+        notificationService.notifyUser(
+          userId,
+          {
+            type: "membership",
+            level: "info",
+            title: "Checkout started",
+            message: "Complete checkout to activate your membership.",
+            data: { planKey, sessionId: session.id },
+            dedupeKey: `membership:checkout-started:${session.id}`,
+          },
+          { ignoreDuplicate: true }
+        ),
+        `membership:checkout-started:${session.id}`
+      );
+    });
+    return;
   }
 );
 

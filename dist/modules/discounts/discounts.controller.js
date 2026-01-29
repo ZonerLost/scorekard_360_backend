@@ -5,6 +5,7 @@ const asyncHandler_1 = require("../../utils/asyncHandler");
 const apiResponse_1 = require("../../utils/apiResponse");
 const AppError_1 = require("../../utils/AppError");
 const discounts_service_1 = require("./discounts.service");
+const notification_service_1 = require("../notifications/notification.service");
 // ---------- PUBLIC ----------
 // GET /api/discounts/public/categories
 exports.getDiscountCategories = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
@@ -68,6 +69,26 @@ exports.redeemOffer = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         throw new AppError_1.AppError("Unauthorized", 401);
     const data = await discounts_service_1.discountsService.redeemOfferForUser(req.params.id, req.user.id, req.user.membershipTier);
     res.status(201).json((0, apiResponse_1.successResponse)(data, "Discount offer redeemed"));
+    const userId = req.user.id;
+    const offerId = data.offerId;
+    setImmediate(() => {
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyUser(userId, {
+            type: "discount",
+            level: "success",
+            title: "Offer redeemed",
+            message: `You redeemed "${data.title}" at ${data.merchantName}.`,
+            data: { offerId, merchantName: data.merchantName, title: data.title },
+            dedupeKey: `discount:redeem:${userId}:${offerId}`,
+        }, { ignoreDuplicate: true }), `discount:redeem:${userId}:${offerId}`);
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyAdmins({
+            type: "discount",
+            level: "info",
+            title: "Offer redeemed",
+            message: `Offer redeemed • userId: ${userId} • ${data.merchantName} — ${data.title}`,
+            data: { userId, offerId, merchantName: data.merchantName, title: data.title },
+            dedupeKey: `admin:discount:redeem:${userId}:${offerId}`,
+        }), `admin:discount:redeem:${userId}:${offerId}`);
+    });
 });
 // ---------- ADMIN ----------
 // GET /api/discounts/admin/offers

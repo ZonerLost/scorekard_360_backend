@@ -5,6 +5,7 @@ const asyncHandler_1 = require("../../utils/asyncHandler");
 const apiResponse_1 = require("../../utils/apiResponse");
 const AppError_1 = require("../../utils/AppError");
 const events_service_1 = require("./events.service");
+const notification_service_1 = require("../notifications/notification.service");
 // ---------- PUBLIC ----------
 // GET /api/events/public/upcoming
 exports.getPublicUpcomingEvents = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
@@ -50,6 +51,46 @@ exports.rsvpToEvent = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
     }
     const rsvp = await events_service_1.eventsService.rsvpToEvent(req.params.id, req.user.id, status, remindersEnabled, req.user.membershipTier);
     res.status(201).json((0, apiResponse_1.successResponse)(rsvp, "RSVP saved"));
+    const userId = req.user.id;
+    const eventId = req.params.id;
+    setImmediate(() => {
+        const eventPromise = events_service_1.eventsService.adminGetEventById(eventId);
+        const userContext = `event:rsvp:${userId}:${eventId}:${status}`;
+        notification_service_1.notificationService.fireAndForget(eventPromise.then((event) => {
+            const title = status === "going"
+                ? "RSVP confirmed"
+                : status === "interested"
+                    ? "Marked as interested"
+                    : "RSVP canceled";
+            const level = status === "going"
+                ? "success"
+                : status === "interested"
+                    ? "info"
+                    : "warning";
+            const message = status === "cancelled"
+                ? `Your RSVP was canceled for ${event.title}.`
+                : `Your RSVP is set to "${status}" for ${event.title}.`;
+            return notification_service_1.notificationService.notifyUser(userId, {
+                type: "event",
+                level,
+                title,
+                message,
+                data: { eventId, status, eventTitle: event.title },
+                dedupeKey: userContext,
+            }, { ignoreDuplicate: true });
+        }), userContext);
+        if (status === "going") {
+            const adminContext = `admin:event:rsvp:${eventId}:${userId}`;
+            notification_service_1.notificationService.fireAndForget(eventPromise.then((event) => notification_service_1.notificationService.notifyAdmins({
+                type: "event",
+                level: "info",
+                title: "New event RSVP",
+                message: `A user RSVP'd "going" for ${event.title} • userId: ${userId}`,
+                data: { userId, eventId, status, eventTitle: event.title },
+                dedupeKey: adminContext,
+            })), adminContext);
+        }
+    });
 });
 // GET /api/events/me/rsvps
 exports.getMyRsvps = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
@@ -106,6 +147,17 @@ exports.adminCreateEvent = (0, asyncHandler_1.asyncHandler)(async (req, res) => 
         createdBy: req.user.id,
     });
     res.status(201).json((0, apiResponse_1.successResponse)(event, "Event created"));
+    const eventId = event._id.toString();
+    setImmediate(() => {
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyAdmins({
+            type: "event",
+            level: "info",
+            title: "Event created",
+            message: `Event created: ${event.title}`,
+            data: { eventId, title: event.title, accessTier: event.accessTier },
+            dedupeKey: `admin:event-created:${eventId}`,
+        }), `admin:event-created:${eventId}`);
+    });
 });
 // PUT /api/events/admin/:id
 exports.adminUpdateEvent = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
@@ -116,6 +168,17 @@ exports.adminUpdateEvent = (0, asyncHandler_1.asyncHandler)(async (req, res) => 
         updates.endAt = new Date(updates.endAt);
     const event = await events_service_1.eventsService.adminUpdateEvent(req.params.id, updates);
     res.json((0, apiResponse_1.successResponse)(event, "Event updated"));
+    const eventId = event._id.toString();
+    setImmediate(() => {
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyAdmins({
+            type: "event",
+            level: "info",
+            title: "Event updated",
+            message: `Event updated: ${event.title}`,
+            data: { eventId, title: event.title, accessTier: event.accessTier },
+            dedupeKey: `admin:event-updated:${eventId}`,
+        }), `admin:event-updated:${eventId}`);
+    });
 });
 // GET /api/events/admin/:id
 exports.adminGetEventById = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {

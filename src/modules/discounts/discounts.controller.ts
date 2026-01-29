@@ -6,6 +6,7 @@ import { AppError } from "../../utils/AppError";
 import { discountsService } from "./discounts.service";
 import type { DiscountCategory, DiscountSource } from "./discounts.types";
 import type { AuthRequest } from "../../middlewares/auth.middleware";
+import { notificationService } from "../notifications/notification.service";
 
 // ---------- PUBLIC ----------
 
@@ -110,6 +111,38 @@ export const redeemOffer = asyncHandler(
     );
 
     res.status(201).json(successResponse(data, "Discount offer redeemed"));
+
+    const userId = req.user.id;
+    const offerId = data.offerId;
+    setImmediate(() => {
+      notificationService.fireAndForget(
+        notificationService.notifyUser(
+          userId,
+          {
+            type: "discount",
+            level: "success",
+            title: "Offer redeemed",
+            message: `You redeemed "${data.title}" at ${data.merchantName}.`,
+            data: { offerId, merchantName: data.merchantName, title: data.title },
+            dedupeKey: `discount:redeem:${userId}:${offerId}`,
+          },
+          { ignoreDuplicate: true }
+        ),
+        `discount:redeem:${userId}:${offerId}`
+      );
+
+      notificationService.fireAndForget(
+        notificationService.notifyAdmins({
+          type: "discount",
+          level: "info",
+          title: "Offer redeemed",
+          message: `Offer redeemed • userId: ${userId} • ${data.merchantName} — ${data.title}`,
+          data: { userId, offerId, merchantName: data.merchantName, title: data.title },
+          dedupeKey: `admin:discount:redeem:${userId}:${offerId}`,
+        }),
+        `admin:discount:redeem:${userId}:${offerId}`
+      );
+    });
   }
 );
 

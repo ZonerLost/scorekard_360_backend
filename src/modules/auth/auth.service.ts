@@ -36,9 +36,11 @@ export const authService = {
       // fullName / phone / dateOfBirth will be filled later via profile screen
     });
 
+    let referral: Awaited<ReturnType<typeof brokerService.handleReferralOnSignup>> =
+      null;
     if (input.brokerCode) {
       try {
-        await brokerService.handleReferralOnSignup(
+        referral = await brokerService.handleReferralOnSignup(
           input.brokerCode,
           user._id.toString()
         );
@@ -52,6 +54,8 @@ export const authService = {
     return {
       token,
       user: sanitizeUser(user),
+      userId: user._id.toString(),
+      referral,
     };
   },
 

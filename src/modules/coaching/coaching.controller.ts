@@ -8,6 +8,7 @@ import type {
   CoachingSessionType,
 } from "./coaching.types";
 import type { AuthRequest } from "../../middlewares/auth.middleware";
+import { notificationService } from "../notifications/notification.service";
 
 // ---------- FOUNDERS ----------
 
@@ -127,6 +128,59 @@ export const bookCoachingSession = asyncHandler(
     res
       .status(201)
       .json(successResponse(booking, "Coaching session booked successfully"));
+
+    const userId = req.user.id;
+    const sessionId = req.params.id;
+    const membershipTier = req.user.membershipTier;
+
+    setImmediate(() => {
+      const sessionPromise = coachingService
+        .getSessionForUserById(sessionId, membershipTier)
+        .catch(() => null);
+
+      notificationService.fireAndForget(
+        sessionPromise.then((session) =>
+          notificationService.notifyUser(
+            userId,
+            {
+              type: "coaching",
+              level: "success",
+              title: "Session booked",
+              message: session
+                ? `Your coaching session "${session.title}" is booked.`
+                : "Your coaching session is booked.",
+              data: {
+                sessionId,
+                sessionTitle: session ? session.title : undefined,
+              },
+              dedupeKey: `coaching:book:${userId}:${sessionId}`,
+            },
+            { ignoreDuplicate: true }
+          )
+        ),
+        `coaching:book:${userId}:${sessionId}`
+      );
+
+      notificationService.fireAndForget(
+        sessionPromise.then((session) =>
+          notificationService.notifyAdmins({
+            type: "coaching",
+            level: "info",
+            title: "Session booked",
+            message: session
+              ? `Session booked • ${session.title} • userId: ${userId}`
+              : `Session booked • userId: ${userId}`,
+            data: {
+              userId,
+              sessionId,
+              sessionTitle: session ? session.title : undefined,
+            },
+            dedupeKey: `admin:coaching:book:${userId}:${sessionId}`,
+          })
+        ),
+        `admin:coaching:book:${userId}:${sessionId}`
+      );
+    });
   }
 );
 
@@ -150,7 +204,6 @@ export const getMyCoachingBookings = asyncHandler(
 
 // ---------- ADMIN ----------
 
-import { requireAdmin } from "../../middlewares/auth.middleware"; // only for types, middleware actually used in routes
 
 // Admin content & sessions are handled via service from routes.
 // No extra controller wrappers needed beyond above unless you want separate functions,

@@ -5,6 +5,7 @@ const asyncHandler_1 = require("../../utils/asyncHandler");
 const apiResponse_1 = require("../../utils/apiResponse");
 const AppError_1 = require("../../utils/AppError");
 const coaching_service_1 = require("./coaching.service");
+const notification_service_1 = require("../notifications/notification.service");
 // ---------- FOUNDERS ----------
 // GET /api/coaching/founders/public
 exports.getPublicFounders = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
@@ -78,6 +79,41 @@ exports.bookCoachingSession = (0, asyncHandler_1.asyncHandler)(async (req, res) 
     res
         .status(201)
         .json((0, apiResponse_1.successResponse)(booking, "Coaching session booked successfully"));
+    const userId = req.user.id;
+    const sessionId = req.params.id;
+    const membershipTier = req.user.membershipTier;
+    setImmediate(() => {
+        const sessionPromise = coaching_service_1.coachingService
+            .getSessionForUserById(sessionId, membershipTier)
+            .catch(() => null);
+        notification_service_1.notificationService.fireAndForget(sessionPromise.then((session) => notification_service_1.notificationService.notifyUser(userId, {
+            type: "coaching",
+            level: "success",
+            title: "Session booked",
+            message: session
+                ? `Your coaching session "${session.title}" is booked.`
+                : "Your coaching session is booked.",
+            data: {
+                sessionId,
+                sessionTitle: session ? session.title : undefined,
+            },
+            dedupeKey: `coaching:book:${userId}:${sessionId}`,
+        }, { ignoreDuplicate: true })), `coaching:book:${userId}:${sessionId}`);
+        notification_service_1.notificationService.fireAndForget(sessionPromise.then((session) => notification_service_1.notificationService.notifyAdmins({
+            type: "coaching",
+            level: "info",
+            title: "Session booked",
+            message: session
+                ? `Session booked • ${session.title} • userId: ${userId}`
+                : `Session booked • userId: ${userId}`,
+            data: {
+                userId,
+                sessionId,
+                sessionTitle: session ? session.title : undefined,
+            },
+            dedupeKey: `admin:coaching:book:${userId}:${sessionId}`,
+        })), `admin:coaching:book:${userId}:${sessionId}`);
+    });
 });
 // GET /api/coaching/me/bookings
 exports.getMyCoachingBookings = (0, asyncHandler_1.asyncHandler)(async (req, res) => {

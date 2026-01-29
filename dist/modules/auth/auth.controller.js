@@ -7,6 +7,7 @@ const apiResponse_1 = require("../../utils/apiResponse");
 const AppError_1 = require("../../utils/AppError");
 const env_1 = require("../../config/env");
 const emailService_1 = require("../../utils/emailService");
+const notification_service_1 = require("../notifications/notification.service");
 exports.register = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
     const { email, username, password, role, brokerCode } = req.body;
     if (!email || !username || !password) {
@@ -23,6 +24,48 @@ exports.register = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         token: result.token,
         user: result.user,
     }, "Registration successful"));
+    const userId = result.userId;
+    const membershipTier = typeof result.user === "object" &&
+        result.user !== null &&
+        "membershipTier" in result.user &&
+        typeof result.user.membershipTier === "string"
+        ? String(result.user.membershipTier)
+        : "free";
+    setImmediate(() => {
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyUser(userId, {
+            type: "system",
+            level: "success",
+            title: "Welcome to SSL",
+            message: "Your account is ready. Start exploring Events, Coaching, and Discounts.",
+            dedupeKey: `auth:welcome:${userId}`,
+        }, { ignoreDuplicate: true }), `auth:welcome:${userId}`);
+        notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyAdmins({
+            type: "system",
+            level: "info",
+            title: "New user signup",
+            message: `New signup: ${username} (${email}) • tier: ${membershipTier}`,
+            data: { userId, email, username, membershipTier },
+            dedupeKey: `admin:new-user:${userId}`,
+        }), `admin:new-user:${userId}`);
+        if (result.referral) {
+            const referral = result.referral;
+            notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyUser(userId, {
+                type: "broker",
+                level: "info",
+                title: "Referral applied",
+                message: "Your referral was applied successfully. Welcome to SSL!",
+                dedupeKey: `broker:referral-applied:${userId}`,
+            }, { ignoreDuplicate: true }), `broker:referral-applied:${userId}`);
+            notification_service_1.notificationService.fireAndForget(notification_service_1.notificationService.notifyUser(referral.brokerUserId, {
+                type: "broker",
+                level: "success",
+                title: "New referral earned",
+                message: `You earned $${referral.amount} from a new referral.`,
+                data: { newUserId: referral.newUserId, amount: referral.amount },
+                dedupeKey: `broker:referral-earned:${referral.brokerProfileId}:${referral.newUserId}`,
+            }, { ignoreDuplicate: true }), `broker:referral-earned:${referral.brokerProfileId}:${referral.newUserId}`);
+        }
+    });
 });
 exports.login = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
     const { email, password } = req.body;

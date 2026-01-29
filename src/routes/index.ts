@@ -6,7 +6,7 @@ import { brokerRouter } from "../modules/broker/broker.routes";
 import { eventsRouter } from "../modules/events/events.routes";
 import { discountsRouter } from "../modules/discounts/discounts.routes";
 import { coachingRouter } from "../modules/coaching/coaching.routes";
-
+import { notificationsRouter } from "../modules/notifications/notification.routes";
 
 export const router = Router();
 
@@ -17,5 +17,6 @@ router.use("/brokers", brokerRouter);
 router.use("/events", eventsRouter);
 router.use("/discounts", discountsRouter);
 router.use("/coaching", coachingRouter);
+router.use("/notifications", notificationsRouter);
 
 
