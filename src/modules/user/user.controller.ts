@@ -4,6 +4,8 @@ import { userService } from "./user.service";
 import { successResponse } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
+import { uploadBufferToS3, buildS3Key } from "../../utils/s3.utils";
+import { compressImage } from "../../utils/media.utils";
 import type {
   MembershipTier,
   UserRole,
@@ -36,6 +38,7 @@ export const updateMe = asyncHandler(
       phone: req.body.phone as string | undefined,
       username: req.body.username as string | undefined,
       avatarUrl: req.body.avatarUrl as string | undefined,
+      avatarKey: req.body.avatarKey as string | undefined,
       dateOfBirth: req.body.dateOfBirth
         ? new Date(req.body.dateOfBirth)
         : undefined,
@@ -43,6 +46,43 @@ export const updateMe = asyncHandler(
 
     const user = await userService.updateProfile(req.user.id, updates);
     res.json(successResponse(user, "Profile updated"));
+  }
+);
+
+export const updateMyAvatar = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.user) {
+      throw new AppError("Unauthorized", 401);
+    }
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (!file) {
+      throw new AppError("avatar file is required", 400);
+    }
+
+    const compressed = await compressImage(file.buffer, file.mimetype);
+    const originalWithWebp =
+      file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+
+    const key = buildS3Key({
+      folder: "users/avatars",
+      originalName: originalWithWebp,
+      userId: req.user.id,
+    });
+
+    const uploaded = await uploadBufferToS3({
+      buffer: compressed.buffer,
+      key,
+      contentType: compressed.contentType,
+      cacheControl: "public, max-age=31536000, immutable",
+    });
+
+    const user = await userService.updateAvatar(req.user.id, {
+      avatarUrl: uploaded.url,
+      avatarKey: uploaded.key,
+    });
+
+    res.json(successResponse(user, "Avatar updated"));
   }
 );
 

@@ -17,6 +17,7 @@ export type UpdateProfileInput = Partial<{
   phone: string;
   username: string;
   avatarUrl: string;
+  avatarKey: string;
   dateOfBirth: Date;
 }>;
 
@@ -39,4 +40,3 @@ export interface ListUsersParams {
 }
 
 export type UpdateMembershipInput = MembershipTier;
-

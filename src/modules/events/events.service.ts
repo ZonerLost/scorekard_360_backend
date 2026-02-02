@@ -7,6 +7,7 @@ import type {
 } from "./events.types";
 import { canAccessTier, membershipLevelOrder } from "./events.types";
 import type { MembershipTier } from "../user/user.model";
+import { extractS3KeyFromUrl, fireAndForgetDelete } from "../../utils/s3.utils";
 
 export const eventsService = {
   // ---------- PUBLIC / AUTH SHARED ----------
@@ -165,6 +166,7 @@ export const eventsService = {
       createdBy: payload.createdBy,
       tags: payload.tags ?? [],
       coverImageUrl: payload.coverImageUrl,
+      coverImageKey: payload.coverImageKey,
       isPublished: payload.isPublished ?? true,
     });
 
@@ -176,6 +178,32 @@ export const eventsService = {
       throw new AppError("endAt must be after startAt", 400);
     }
 
+    let oldCoverKeyToDelete: string | null = null;
+    if (updates.coverImageUrl !== undefined || updates.coverImageKey !== undefined) {
+      const existing = await Event.findById(eventId).select(
+        "coverImageUrl coverImageKey"
+      );
+      if (!existing) {
+        throw new AppError("Event not found", 404);
+      }
+
+      const oldKey =
+        existing.coverImageKey ||
+        extractS3KeyFromUrl(existing.coverImageUrl || "");
+      const newKey = updates.coverImageKey ?? existing.coverImageKey ?? null;
+
+      const urlChanged =
+        updates.coverImageUrl !== undefined &&
+        updates.coverImageUrl !== existing.coverImageUrl;
+      const keyChanged =
+        updates.coverImageKey !== undefined &&
+        updates.coverImageKey !== existing.coverImageKey;
+
+      if (oldKey && (urlChanged || keyChanged) && newKey !== oldKey) {
+        oldCoverKeyToDelete = oldKey;
+      }
+    }
+
     const event = await Event.findByIdAndUpdate(eventId, updates, {
       new: true,
       runValidators: true,
@@ -185,7 +213,31 @@ export const eventsService = {
       throw new AppError("Event not found", 404);
     }
 
+    if (oldCoverKeyToDelete) {
+      fireAndForgetDelete([oldCoverKeyToDelete]);
+    }
+
     return event;
+  },
+
+  async adminDeleteEvent(eventId: string) {
+    const existing = await Event.findById(eventId).select(
+      "coverImageUrl coverImageKey"
+    );
+    if (!existing) {
+      throw new AppError("Event not found", 404);
+    }
+
+    const key =
+      existing.coverImageKey || extractS3KeyFromUrl(existing.coverImageUrl || "");
+
+    await Event.findByIdAndDelete(eventId);
+
+    if (key) {
+      fireAndForgetDelete([key]);
+    }
+
+    return { deleted: true };
   },
 
   async adminListEvents(

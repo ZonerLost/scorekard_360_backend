@@ -9,6 +9,8 @@ import type {
 } from "./coaching.types";
 import type { AuthRequest } from "../../middlewares/auth.middleware";
 import { notificationService } from "../notifications/notification.service";
+import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
+import { compressImage } from "../../utils/media.utils";
 
 // ---------- FOUNDERS ----------
 
@@ -220,7 +222,55 @@ export const adminListFounders = asyncHandler(
 // POST /api/coaching/admin/founders
 export const adminCreateFounder = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const founder = await coachingService.adminCreateFounder(req.body);
+    const payload: any = { ...req.body };
+
+    const files = (req as any).files as
+      | Record<string, Express.Multer.File[]>
+      | undefined;
+    const avatarFile = files?.avatar?.[0];
+    const heroFile = files?.heroImage?.[0];
+
+    if (avatarFile) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(avatarFile.buffer, avatarFile.mimetype);
+      const originalWithWebp =
+        avatarFile.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "founders/avatars",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      payload.avatarUrl = uploaded.url;
+      payload.avatarKey = uploaded.key;
+    }
+
+    if (heroFile) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(heroFile.buffer, heroFile.mimetype);
+      const originalWithWebp =
+        heroFile.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "founders/hero",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      payload.heroImageUrl = uploaded.url;
+      payload.heroImageKey = uploaded.key;
+    }
+
+    const founder = await coachingService.adminCreateFounder(payload);
     res.status(201).json(successResponse(founder, "Founder created"));
   }
 );
@@ -228,11 +278,68 @@ export const adminCreateFounder = asyncHandler(
 // PUT /api/coaching/admin/founders/:id
 export const adminUpdateFounder = asyncHandler(
   async (req: AuthRequest, res: Response) => {
+    const updates: any = { ...req.body };
+
+    const files = (req as any).files as
+      | Record<string, Express.Multer.File[]>
+      | undefined;
+    const avatarFile = files?.avatar?.[0];
+    const heroFile = files?.heroImage?.[0];
+
+    if (avatarFile) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(avatarFile.buffer, avatarFile.mimetype);
+      const originalWithWebp =
+        avatarFile.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "founders/avatars",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+        entityId: req.params.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      updates.avatarUrl = uploaded.url;
+      updates.avatarKey = uploaded.key;
+    }
+
+    if (heroFile) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(heroFile.buffer, heroFile.mimetype);
+      const originalWithWebp =
+        heroFile.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "founders/hero",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+        entityId: req.params.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      updates.heroImageUrl = uploaded.url;
+      updates.heroImageKey = uploaded.key;
+    }
+
     const founder = await coachingService.adminUpdateFounder(
       req.params.id,
-      req.body
+      updates
     );
     res.json(successResponse(founder, "Founder updated"));
+  }
+);
+
+export const adminDeleteFounder = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const result = await coachingService.adminDeleteFounder(req.params.id);
+    res.json(successResponse(result, "Founder deleted"));
   }
 );
 
@@ -263,7 +370,30 @@ export const adminListContent = asyncHandler(
 // POST /api/coaching/admin/content
 export const adminCreateContent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const content = await coachingService.adminCreateContent(req.body);
+    const payload: any = { ...req.body };
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "coaching/thumbnails",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      payload.thumbnailUrl = uploaded.url;
+      payload.thumbnailKey = uploaded.key;
+    }
+
+    const content = await coachingService.adminCreateContent(payload);
     res.status(201).json(successResponse(content, "Coaching content created"));
   }
 );
@@ -271,11 +401,42 @@ export const adminCreateContent = asyncHandler(
 // PUT /api/coaching/admin/content/:id
 export const adminUpdateContent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
+    const updates: any = { ...req.body };
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+      const key = buildS3Key({
+        folder: "coaching/thumbnails",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+        entityId: req.params.id,
+      });
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+      updates.thumbnailUrl = uploaded.url;
+      updates.thumbnailKey = uploaded.key;
+    }
+
     const content = await coachingService.adminUpdateContent(
       req.params.id,
-      req.body
+      updates
     );
     res.json(successResponse(content, "Coaching content updated"));
+  }
+);
+
+export const adminDeleteContent = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const result = await coachingService.adminDeleteContent(req.params.id);
+    res.json(successResponse(result, "Coaching content deleted"));
   }
 );
 

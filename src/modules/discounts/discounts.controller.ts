@@ -7,6 +7,8 @@ import { discountsService } from "./discounts.service";
 import type { DiscountCategory, DiscountSource } from "./discounts.types";
 import type { AuthRequest } from "../../middlewares/auth.middleware";
 import { notificationService } from "../notifications/notification.service";
+import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
+import { compressImage } from "../../utils/media.utils";
 
 // ---------- PUBLIC ----------
 
@@ -172,7 +174,33 @@ export const adminListOffers = asyncHandler(
 // POST /api/discounts/admin/offers
 export const adminCreateOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const offer = await discountsService.adminCreateOffer(req.body);
+    const payload: any = { ...req.body };
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+
+      const key = buildS3Key({
+        folder: "discounts/qr",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+      });
+
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+
+      payload.qrCodeUrl = uploaded.url;
+      payload.qrCodeKey = uploaded.key;
+    }
+
+    const offer = await discountsService.adminCreateOffer(payload);
     res.status(201).json(successResponse(offer, "Discount offer created"));
   }
 );
@@ -188,10 +216,44 @@ export const adminGetOfferById = asyncHandler(
 // PUT /api/discounts/admin/offers/:id
 export const adminUpdateOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
+    const updates: any = { ...req.body };
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+
+      const key = buildS3Key({
+        folder: "discounts/qr",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+        entityId: req.params.id,
+      });
+
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+
+      updates.qrCodeUrl = uploaded.url;
+      updates.qrCodeKey = uploaded.key;
+    }
+
     const offer = await discountsService.adminUpdateOffer(
       req.params.id,
-      req.body
+      updates
     );
     res.json(successResponse(offer, "Admin: discount offer updated"));
+  }
+);
+
+export const adminDeleteOffer = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const result = await discountsService.adminDeleteOffer(req.params.id);
+    res.json(successResponse(result, "Admin: discount offer deleted"));
   }
 );

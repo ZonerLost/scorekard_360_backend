@@ -11,9 +11,11 @@ import {
   adminListFounders,
   adminCreateFounder,
   adminUpdateFounder,
+  adminDeleteFounder,
   adminListContent,
   adminCreateContent,
   adminUpdateContent,
+  adminDeleteContent,
   adminListSessions,
   adminCreateSession,
   adminUpdateSession,
@@ -22,6 +24,7 @@ import {
   requireAuth,
   requireAdmin,
 } from "../../middlewares/auth.middleware";
+import { uploadAnyMedia, uploadImageSingle } from "../../middlewares/upload.middleware";
 
 export const coachingRouter = Router();
 
@@ -44,20 +47,40 @@ coachingRouter.get("/me/bookings", getMyCoachingBookings);
 
 // ---------- ADMIN ----------
 coachingRouter.get("/admin/founders", requireAdmin, adminListFounders);
-coachingRouter.post("/admin/founders", requireAdmin, adminCreateFounder);
+coachingRouter.post(
+  "/admin/founders",
+  requireAdmin,
+  uploadAnyMedia([
+    { name: "avatar", maxCount: 1 },
+    { name: "heroImage", maxCount: 1 },
+  ]),
+  adminCreateFounder
+);
 coachingRouter.put(
   "/admin/founders/:id",
   requireAdmin,
+  uploadAnyMedia([
+    { name: "avatar", maxCount: 1 },
+    { name: "heroImage", maxCount: 1 },
+  ]),
   adminUpdateFounder
 );
+coachingRouter.delete("/admin/founders/:id", requireAdmin, adminDeleteFounder);
 
 coachingRouter.get("/admin/content", requireAdmin, adminListContent);
-coachingRouter.post("/admin/content", requireAdmin, adminCreateContent);
+coachingRouter.post(
+  "/admin/content",
+  requireAdmin,
+  uploadImageSingle("thumbnail"),
+  adminCreateContent
+);
 coachingRouter.put(
   "/admin/content/:id",
   requireAdmin,
+  uploadImageSingle("thumbnail"),
   adminUpdateContent
 );
+coachingRouter.delete("/admin/content/:id", requireAdmin, adminDeleteContent);
 
 coachingRouter.get("/admin/sessions", requireAdmin, adminListSessions);
 coachingRouter.post("/admin/sessions", requireAdmin, adminCreateSession);

@@ -21,6 +21,7 @@ export interface IUser extends Document {
 
   // New for Figma flows
   avatarUrl?: string;
+  avatarKey?: string;
   theme: ThemePreference;
   language: string;
   linkedAccounts: LinkedAccount[];
@@ -82,6 +83,7 @@ const userSchema = new Schema<IUser>(
 
     // New fields
     avatarUrl: { type: String },
+    avatarKey: { type: String },
     theme: {
       type: String,
       enum: ["light", "dark", "system"],

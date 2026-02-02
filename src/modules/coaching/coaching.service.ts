@@ -15,6 +15,7 @@ import {
 import type { MembershipTier } from "../user/user.model";
 import { AppError } from "../../utils/AppError";
 import { Types } from "mongoose";
+import { extractS3KeyFromUrl, fireAndForgetDelete } from "../../utils/s3.utils";
 
 const founderPublicFields =
   "name slug title industry bio expertise avatarUrl heroImageUrl socials isActive email";
@@ -56,7 +57,9 @@ export const coachingService = {
       bio: payload.bio,
       expertise: payload.expertise ?? [],
       avatarUrl: payload.avatarUrl,
+      avatarKey: payload.avatarKey,
       heroImageUrl: payload.heroImageUrl,
+      heroImageKey: payload.heroImageKey,
       socials: payload.socials ?? {},
       isActive: payload.isActive ?? true,
     });
@@ -69,6 +72,50 @@ export const coachingService = {
       updates.slug = updates.slug.toLowerCase();
     }
 
+    let keysToDelete: string[] = [];
+    if (
+      updates.avatarUrl !== undefined ||
+      updates.avatarKey !== undefined ||
+      updates.heroImageUrl !== undefined ||
+      updates.heroImageKey !== undefined
+    ) {
+      const existing = await Founder.findById(id).select(
+        "avatarUrl avatarKey heroImageUrl heroImageKey"
+      );
+      if (!existing) {
+        throw new AppError("Founder not found", 404);
+      }
+
+      const oldAvatarKey =
+        existing.avatarKey || extractS3KeyFromUrl(existing.avatarUrl || "");
+      const oldHeroKey =
+        existing.heroImageKey ||
+        extractS3KeyFromUrl(existing.heroImageUrl || "");
+
+      const newAvatarKey = updates.avatarKey ?? existing.avatarKey ?? null;
+      const newHeroKey = updates.heroImageKey ?? existing.heroImageKey ?? null;
+
+      const avatarChanged =
+        (updates.avatarUrl !== undefined &&
+          updates.avatarUrl !== existing.avatarUrl) ||
+        (updates.avatarKey !== undefined &&
+          updates.avatarKey !== existing.avatarKey);
+
+      const heroChanged =
+        (updates.heroImageUrl !== undefined &&
+          updates.heroImageUrl !== existing.heroImageUrl) ||
+        (updates.heroImageKey !== undefined &&
+          updates.heroImageKey !== existing.heroImageKey);
+
+      if (oldAvatarKey && avatarChanged && newAvatarKey !== oldAvatarKey) {
+        keysToDelete.push(oldAvatarKey);
+      }
+
+      if (oldHeroKey && heroChanged && newHeroKey !== oldHeroKey) {
+        keysToDelete.push(oldHeroKey);
+      }
+    }
+
     const founder = await Founder.findByIdAndUpdate(id, updates, {
       new: true,
       runValidators: true,
@@ -78,7 +125,33 @@ export const coachingService = {
       throw new AppError("Founder not found", 404);
     }
 
+    if (keysToDelete.length) {
+      fireAndForgetDelete(keysToDelete);
+    }
+
     return founder;
+  },
+
+  async adminDeleteFounder(id: string) {
+    const existing = await Founder.findById(id).select(
+      "avatarUrl avatarKey heroImageUrl heroImageKey"
+    );
+    if (!existing) {
+      throw new AppError("Founder not found", 404);
+    }
+
+    const keys = [
+      existing.avatarKey || extractS3KeyFromUrl(existing.avatarUrl || ""),
+      existing.heroImageKey || extractS3KeyFromUrl(existing.heroImageUrl || ""),
+    ].filter(Boolean) as string[];
+
+    await Founder.findByIdAndDelete(id);
+
+    if (keys.length) {
+      fireAndForgetDelete(keys);
+    }
+
+    return { deleted: true };
   },
 
   // ---------- COACHING CONTENT ----------
@@ -227,7 +300,9 @@ export const coachingService = {
       summary: payload.summary,
       body: payload.body,
       videoUrl: payload.videoUrl,
+      videoKey: payload.videoKey,
       thumbnailUrl: payload.thumbnailUrl,
+      thumbnailKey: payload.thumbnailKey,
       accessTier: payload.accessTier ?? "free",
       isPublished: payload.isPublished ?? false,
       publishedAt:
@@ -269,6 +344,50 @@ export const coachingService = {
       sanitizedUpdates.viewsCount = Math.max(0, updates.viewsCount ?? 0);
     }
 
+    let keysToDelete: string[] = [];
+    if (
+      updates.videoUrl !== undefined ||
+      updates.videoKey !== undefined ||
+      updates.thumbnailUrl !== undefined ||
+      updates.thumbnailKey !== undefined
+    ) {
+      const existing = await CoachingContent.findById(id).select(
+        "videoUrl videoKey thumbnailUrl thumbnailKey"
+      );
+      if (!existing) {
+        throw new AppError("Coaching content not found", 404);
+      }
+
+      const oldVideoKey =
+        existing.videoKey || extractS3KeyFromUrl(existing.videoUrl || "");
+      const oldThumbKey =
+        existing.thumbnailKey ||
+        extractS3KeyFromUrl(existing.thumbnailUrl || "");
+
+      const newVideoKey = updates.videoKey ?? existing.videoKey ?? null;
+      const newThumbKey = updates.thumbnailKey ?? existing.thumbnailKey ?? null;
+
+      const videoChanged =
+        (updates.videoUrl !== undefined &&
+          updates.videoUrl !== existing.videoUrl) ||
+        (updates.videoKey !== undefined &&
+          updates.videoKey !== existing.videoKey);
+
+      const thumbChanged =
+        (updates.thumbnailUrl !== undefined &&
+          updates.thumbnailUrl !== existing.thumbnailUrl) ||
+        (updates.thumbnailKey !== undefined &&
+          updates.thumbnailKey !== existing.thumbnailKey);
+
+      if (oldVideoKey && videoChanged && newVideoKey !== oldVideoKey) {
+        keysToDelete.push(oldVideoKey);
+      }
+
+      if (oldThumbKey && thumbChanged && newThumbKey !== oldThumbKey) {
+        keysToDelete.push(oldThumbKey);
+      }
+    }
+
     const content = await CoachingContent.findByIdAndUpdate(
       id,
       sanitizedUpdates,
@@ -282,7 +401,34 @@ export const coachingService = {
       throw new AppError("Coaching content not found", 404);
     }
 
+    if (keysToDelete.length) {
+      fireAndForgetDelete(keysToDelete);
+    }
+
     return content;
+  },
+
+  async adminDeleteContent(id: string) {
+    const existing = await CoachingContent.findById(id).select(
+      "videoUrl videoKey thumbnailUrl thumbnailKey"
+    );
+    if (!existing) {
+      throw new AppError("Coaching content not found", 404);
+    }
+
+    const keys = [
+      existing.videoKey || extractS3KeyFromUrl(existing.videoUrl || ""),
+      existing.thumbnailKey ||
+        extractS3KeyFromUrl(existing.thumbnailUrl || ""),
+    ].filter(Boolean) as string[];
+
+    await CoachingContent.findByIdAndDelete(id);
+
+    if (keys.length) {
+      fireAndForgetDelete(keys);
+    }
+
+    return { deleted: true };
   },
 
   // ---------- COACHING SESSIONS & BOOKINGS ----------

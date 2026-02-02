@@ -17,7 +17,9 @@ export interface IFounder extends Document {
   bio: string;
   expertise: string[];
   avatarUrl?: string;
+  avatarKey?: string;
   heroImageUrl?: string;
+  heroImageKey?: string;
   socials: {
     instagram?: string;
     facebook?: string;
@@ -41,7 +43,9 @@ const founderSchema = new Schema<IFounder>(
       default: [],
     },
     avatarUrl: { type: String },
+    avatarKey: { type: String },
     heroImageUrl: { type: String },
+    heroImageKey: { type: String },
     socials: {
       instagram: { type: String },
       facebook: { type: String },
@@ -66,7 +70,9 @@ export interface ICoachingContent extends Document {
   summary?: string;
   body?: string;
   videoUrl?: string;
+  videoKey?: string;
   thumbnailUrl?: string;
+  thumbnailKey?: string;
   accessTier: MembershipTier;
   isPublished: boolean;
   publishedAt?: Date;
@@ -88,7 +94,9 @@ const coachingContentSchema = new Schema<ICoachingContent>(
     summary: { type: String },
     body: { type: String },
     videoUrl: { type: String },
+    videoKey: { type: String },
     thumbnailUrl: { type: String },
+    thumbnailKey: { type: String },
     accessTier: {
       type: String,
       enum: ["free", "paid", "vip"],

@@ -10,8 +10,10 @@ import {
   listUsers,
   getUserById,
   updateUserMembership,
+  updateMyAvatar,
 } from "./user.controller";
 import { requireAuth, requireAdmin } from "../../middlewares/auth.middleware";
+import { uploadImageSingle } from "../../middlewares/upload.middleware";
 
 export const userRouter = Router();
 
@@ -21,6 +23,7 @@ userRouter.use(requireAuth);
 // Current user endpoints
 userRouter.get("/me", getMe);
 userRouter.put("/me", updateMe);
+userRouter.patch("/me/avatar", uploadImageSingle("avatar"), updateMyAvatar);
 userRouter.put("/me/settings", updateMySettings);
 
 userRouter.get("/me/linked-accounts", getMyLinkedAccounts);

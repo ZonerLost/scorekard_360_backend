@@ -15,6 +15,7 @@ export interface IEvent extends Document {
   createdBy: Types.ObjectId;
   tags: string[];
   coverImageUrl?: string;
+  coverImageKey?: string;
   isPublished: boolean;
 }
 
@@ -41,6 +42,7 @@ const eventSchema = new Schema<IEvent>(
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
     tags: { type: [String], default: [] },
     coverImageUrl: { type: String },
+    coverImageKey: { type: String },
     isPublished: { type: Boolean, default: true },
   },
   { timestamps: true }

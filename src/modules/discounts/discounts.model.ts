@@ -23,6 +23,7 @@ export interface IDiscountOffer extends Document {
   terms?: string;
   code?: string;
   qrCodeUrl?: string;
+  qrCodeKey?: string;
   redemptionType: RedemptionType;
   url?: string;
   accessTier: MembershipTier; // min tier to unlock
@@ -73,6 +74,7 @@ const discountOfferSchema = new Schema<IDiscountOffer>(
     terms: { type: String },
     code: { type: String },
     qrCodeUrl: { type: String },
+    qrCodeKey: { type: String },
     redemptionType: {
       type: String,
       enum: ["code", "qr", "link"],

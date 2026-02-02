@@ -8,10 +8,12 @@ import {
   adminListEvents,
   adminCreateEvent,
   adminUpdateEvent,
+  adminDeleteEvent,
   adminGetEventById,
   adminGetEventRsvps,
 } from "./events.controller";
 import { requireAuth, requireAdmin } from "../../middlewares/auth.middleware";
+import { uploadImageSingle } from "../../middlewares/upload.middleware";
 
 export const eventsRouter = Router();
 
@@ -32,13 +34,16 @@ eventsRouter.get("/me/rsvps", getMyRsvps);
 eventsRouter.get("/admin", requireAdmin, adminListEvents);
 
 // POST /api/events/admin
-eventsRouter.post("/admin", requireAdmin, adminCreateEvent);
+eventsRouter.post("/admin", requireAdmin, uploadImageSingle("coverImage"), adminCreateEvent);
 
 // GET /api/events/admin/:id
 eventsRouter.get("/admin/:id", requireAdmin, adminGetEventById);
 
 // PUT /api/events/admin/:id
-eventsRouter.put("/admin/:id", requireAdmin, adminUpdateEvent);
+eventsRouter.put("/admin/:id", requireAdmin, uploadImageSingle("coverImage"), adminUpdateEvent);
+
+// DELETE /api/events/admin/:id
+eventsRouter.delete("/admin/:id", requireAdmin, adminDeleteEvent);
 
 // GET /api/events/admin/:id/rsvps
 eventsRouter.get("/admin/:id/rsvps", requireAdmin, adminGetEventRsvps);

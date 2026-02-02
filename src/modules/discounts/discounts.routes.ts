@@ -10,8 +10,10 @@ import {
   adminCreateOffer,
   adminGetOfferById,
   adminUpdateOffer,
+  adminDeleteOffer,
 } from "./discounts.controller";
 import { requireAuth, requireAdmin } from "../../middlewares/auth.middleware";
+import { uploadImageSingle } from "../../middlewares/upload.middleware";
 
 export const discountsRouter = Router();
 
@@ -24,9 +26,20 @@ discountsRouter.use(requireAuth);
 
 // Admin routes first (to avoid conflict with /:id)
 discountsRouter.get("/admin/offers", requireAdmin, adminListOffers);
-discountsRouter.post("/admin/offers", requireAdmin, adminCreateOffer);
+discountsRouter.post(
+  "/admin/offers",
+  requireAdmin,
+  uploadImageSingle("qrCode"),
+  adminCreateOffer
+);
 discountsRouter.get("/admin/offers/:id", requireAdmin, adminGetOfferById);
-discountsRouter.put("/admin/offers/:id", requireAdmin, adminUpdateOffer);
+discountsRouter.put(
+  "/admin/offers/:id",
+  requireAdmin,
+  uploadImageSingle("qrCode"),
+  adminUpdateOffer
+);
+discountsRouter.delete("/admin/offers/:id", requireAdmin, adminDeleteOffer);
 
 // User routes
 discountsRouter.get("/", listOffersForUser);

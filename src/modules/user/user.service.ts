@@ -7,6 +7,7 @@ import type {
   ListUsersParams,
   UpdateMembershipInput,
 } from "./user.types";
+import { extractS3KeyFromUrl, fireAndForgetDelete } from "../../utils/s3.utils";
 
 export const userService = {
   async getProfile(userId: string) {
@@ -23,6 +24,7 @@ export const userService = {
       | "phone"
       | "username"
       | "avatarUrl"
+      | "avatarKey"
       | "dateOfBirth";
 
     const allowed: EditableFields[] = [
@@ -30,6 +32,7 @@ export const userService = {
       "phone",
       "username",
       "avatarUrl",
+      "avatarKey",
       "dateOfBirth",
     ];
     const safeUpdates: Partial<Pick<IUser, EditableFields>> = {};
@@ -42,11 +45,57 @@ export const userService = {
       }
     }
 
-    return User.findByIdAndUpdate(userId, safeUpdates, {
+    let oldAvatarKeyToDelete: string | null = null;
+    if (updates.avatarUrl !== undefined || updates.avatarKey !== undefined) {
+      const existing = await User.findById(userId).select("avatarUrl avatarKey");
+      if (existing) {
+        const oldKey = existing.avatarKey || extractS3KeyFromUrl(existing.avatarUrl || "");
+        const newKey = updates.avatarKey ?? existing.avatarKey ?? null;
+
+        const avatarUrlChanged =
+          updates.avatarUrl !== undefined && updates.avatarUrl !== existing.avatarUrl;
+        const avatarKeyChanged =
+          updates.avatarKey !== undefined && updates.avatarKey !== existing.avatarKey;
+
+        if (oldKey && (avatarKeyChanged || avatarUrlChanged) && newKey !== oldKey) {
+          oldAvatarKeyToDelete = oldKey;
+        }
+      }
+    }
+
+    const updated = await User.findByIdAndUpdate(userId, safeUpdates, {
       new: true,
       runValidators: true,
       projection: "-password",
     });
+
+    if (updated && oldAvatarKeyToDelete) {
+      fireAndForgetDelete([oldAvatarKeyToDelete]);
+    }
+
+    return updated;
+  },
+
+  async updateAvatar(
+    userId: string,
+    input: { avatarUrl: string; avatarKey: string }
+  ) {
+    const existing = await User.findById(userId).select("avatarUrl avatarKey");
+    if (!existing) return null;
+
+    const oldKey = existing.avatarKey || extractS3KeyFromUrl(existing.avatarUrl || "");
+
+    const updated = await User.findByIdAndUpdate(
+      userId,
+      { avatarUrl: input.avatarUrl, avatarKey: input.avatarKey },
+      { new: true, runValidators: true, projection: "-password" }
+    );
+
+    if (updated && oldKey && oldKey !== input.avatarKey) {
+      fireAndForgetDelete([oldKey]);
+    }
+
+    return updated;
   },
 
   // Account settings (theme + language)

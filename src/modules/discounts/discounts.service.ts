@@ -10,6 +10,7 @@ import {
 } from "./discounts.types";
 import type { MembershipTier } from "../user/user.model";
 import { AppError } from "../../utils/AppError";
+import { extractS3KeyFromUrl, fireAndForgetDelete } from "../../utils/s3.utils";
 
 export const discountsService = {
   // ---------- PUBLIC INFO ----------
@@ -218,6 +219,7 @@ export const discountsService = {
       terms: payload.terms,
       code: payload.code,
       qrCodeUrl: payload.qrCodeUrl,
+      qrCodeKey: payload.qrCodeKey,
       redemptionType: payload.redemptionType ?? "code",
       url: payload.url,
       accessTier: payload.accessTier ?? "paid",
@@ -233,6 +235,29 @@ export const discountsService = {
   },
 
   async adminUpdateOffer(offerId: string, updates: Partial<IDiscountOffer>) {
+    let oldQrKeyToDelete: string | null = null;
+    if (updates.qrCodeUrl !== undefined || updates.qrCodeKey !== undefined) {
+      const existing = await DiscountOffer.findById(offerId).select(
+        "qrCodeUrl qrCodeKey"
+      );
+      if (!existing) {
+        throw new AppError("Discount offer not found", 404);
+      }
+
+      const oldKey =
+        existing.qrCodeKey || extractS3KeyFromUrl(existing.qrCodeUrl || "");
+      const newKey = updates.qrCodeKey ?? existing.qrCodeKey ?? null;
+
+      const urlChanged =
+        updates.qrCodeUrl !== undefined && updates.qrCodeUrl !== existing.qrCodeUrl;
+      const keyChanged =
+        updates.qrCodeKey !== undefined && updates.qrCodeKey !== existing.qrCodeKey;
+
+      if (oldKey && (urlChanged || keyChanged) && newKey !== oldKey) {
+        oldQrKeyToDelete = oldKey;
+      }
+    }
+
     const offer = await DiscountOffer.findByIdAndUpdate(offerId, updates, {
       new: true,
       runValidators: true,
@@ -242,7 +267,31 @@ export const discountsService = {
       throw new AppError("Discount offer not found", 404);
     }
 
+    if (oldQrKeyToDelete) {
+      fireAndForgetDelete([oldQrKeyToDelete]);
+    }
+
     return offer;
+  },
+
+  async adminDeleteOffer(offerId: string) {
+    const existing = await DiscountOffer.findById(offerId).select(
+      "qrCodeUrl qrCodeKey"
+    );
+    if (!existing) {
+      throw new AppError("Discount offer not found", 404);
+    }
+
+    const key =
+      existing.qrCodeKey || extractS3KeyFromUrl(existing.qrCodeUrl || "");
+
+    await DiscountOffer.findByIdAndDelete(offerId);
+
+    if (key) {
+      fireAndForgetDelete([key]);
+    }
+
+    return { deleted: true };
   },
 
   async adminGetOfferById(offerId: string) {

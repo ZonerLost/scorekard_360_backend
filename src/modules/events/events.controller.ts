@@ -7,6 +7,48 @@ import type { EventType, EventAccessTier, RSVPStatus } from "./events.types";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import type { MembershipTier } from "../user/user.model";
 import { notificationService } from "../notifications/notification.service";
+import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
+import { compressImage } from "../../utils/media.utils";
+
+const parseBool = (v: unknown): boolean | undefined => {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "string") {
+    if (v.toLowerCase() === "true") return true;
+    if (v.toLowerCase() === "false") return false;
+  }
+  return undefined;
+};
+
+const parseNum = (v: unknown): number | undefined => {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return undefined;
+};
+
+const parseStringArray = (v: unknown): string[] | undefined => {
+  if (Array.isArray(v)) return v.map((x) => String(x)).filter(Boolean);
+  if (typeof v !== "string") return undefined;
+
+  const trimmed = v.trim();
+  if (!trimmed) return undefined;
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      return parsed.map((x) => String(x)).filter(Boolean);
+    }
+  } catch {
+    // ignore
+  }
+
+  return trimmed
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+};
 
 // ---------- PUBLIC ----------
 
@@ -198,41 +240,66 @@ export const adminCreateEvent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
-    const {
-      title,
-      description,
-      location,
-      isOnline,
-      joinLink,
-      startAt,
-      endAt,
-      type,
-      accessTier,
-      capacity,
-      tags,
-      coverImageUrl,
-      isPublished,
-    } = req.body as {
+    const body = req.body as {
       title: string;
       description?: string;
       location: string;
-      isOnline?: boolean;
+      isOnline?: boolean | string;
       joinLink?: string;
       startAt: string;
       endAt: string;
       type?: EventType;
       accessTier?: EventAccessTier;
-      capacity?: number;
-      tags?: string[];
+      capacity?: number | string;
+      tags?: string[] | string;
       coverImageUrl?: string;
+      coverImageKey?: string;
       isPublished?: boolean;
     };
+
+    const title = body.title;
+    const description = body.description;
+    const location = body.location;
+    const isOnline = parseBool(body.isOnline) ?? false;
+    const joinLink = body.joinLink;
+    const startAt = body.startAt;
+    const endAt = body.endAt;
+    const type = body.type;
+    const accessTier = body.accessTier;
+    const capacity = parseNum(body.capacity);
+    const tags = parseStringArray(body.tags);
+    let coverImageUrl = body.coverImageUrl;
+    let coverImageKey = body.coverImageKey;
+    const isPublished = parseBool(body.isPublished);
 
     if (!title || !location || !startAt || !endAt) {
       throw new AppError(
         "title, location, startAt and endAt are required",
         400
       );
+    }
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+
+      const key = buildS3Key({
+        folder: "events/covers",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+      });
+
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+
+      coverImageUrl = uploaded.url;
+      coverImageKey = uploaded.key;
     }
 
     const event = await eventsService.adminCreateEvent({
@@ -248,6 +315,7 @@ export const adminCreateEvent = asyncHandler(
       capacity,
       tags,
       coverImageUrl,
+      coverImageKey,
       isPublished,
       createdBy: req.user.id,
     } as any);
@@ -278,6 +346,37 @@ export const adminUpdateEvent = asyncHandler(
 
     if (updates.startAt) updates.startAt = new Date(updates.startAt);
     if (updates.endAt) updates.endAt = new Date(updates.endAt);
+    if (updates.isOnline !== undefined) updates.isOnline = parseBool(updates.isOnline);
+    if (updates.isPublished !== undefined)
+      updates.isPublished = parseBool(updates.isPublished);
+    if (updates.capacity !== undefined) updates.capacity = parseNum(updates.capacity);
+    if (updates.tags !== undefined) updates.tags = parseStringArray(updates.tags);
+
+    const file = (req as any).file as Express.Multer.File | undefined;
+    if (file) {
+      if (!req.user) throw new AppError("Unauthorized", 401);
+
+      const compressed = await compressImage(file.buffer, file.mimetype);
+      const originalWithWebp =
+        file.originalname.replace(/\.[^/.]+$/, "") + `.${compressed.ext}`;
+
+      const key = buildS3Key({
+        folder: "events/covers",
+        originalName: originalWithWebp,
+        userId: req.user.id,
+        entityId: req.params.id,
+      });
+
+      const uploaded = await uploadBufferToS3({
+        buffer: compressed.buffer,
+        key,
+        contentType: compressed.contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      });
+
+      updates.coverImageUrl = uploaded.url;
+      updates.coverImageKey = uploaded.key;
+    }
 
     const event = await eventsService.adminUpdateEvent(req.params.id, updates);
     res.json(successResponse(event, "Event updated"));
@@ -296,6 +395,13 @@ export const adminUpdateEvent = asyncHandler(
         `admin:event-updated:${eventId}`
       );
     });
+  }
+);
+
+export const adminDeleteEvent = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const result = await eventsService.adminDeleteEvent(req.params.id);
+    res.json(successResponse(result, "Event deleted"));
   }
 );
 
