@@ -1,4 +1,5 @@
 import multer from "multer";
+import type { RequestHandler } from "express";
 import { AppError } from "../utils/AppError";
 
 const imageMimes = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -10,7 +11,7 @@ const makeSingle = (opts: {
   fieldName: string;
   maxBytes: number;
   allowedMimes: Set<string>;
-}) => {
+}): RequestHandler => {
   const instance = multer({
     storage: memoryStorage,
     limits: { fileSize: opts.maxBytes, files: 1 },
@@ -22,7 +23,7 @@ const makeSingle = (opts: {
     },
   }).single(opts.fieldName);
 
-  return (req: any, res: any, next: any) => {
+  const handler: RequestHandler = (req, res, next) => {
     instance(req, res, (err: unknown) => {
       if (!err) return next();
       if (err instanceof AppError) return next(err);
@@ -35,13 +36,15 @@ const makeSingle = (opts: {
       return next(new AppError("File upload failed", 400));
     });
   };
+
+  return handler;
 };
 
 const makeFields = (opts: {
   fields: Array<{ name: string; maxCount?: number }>;
   maxBytes: number;
   allowedMimes: Set<string>;
-}) => {
+}): RequestHandler => {
   const instance = multer({
     storage: memoryStorage,
     limits: { fileSize: opts.maxBytes },
@@ -53,7 +56,7 @@ const makeFields = (opts: {
     },
   }).fields(opts.fields);
 
-  return (req: any, res: any, next: any) => {
+  const handler: RequestHandler = (req, res, next) => {
     instance(req, res, (err: unknown) => {
       if (!err) return next();
       if (err instanceof AppError) return next(err);
@@ -66,6 +69,8 @@ const makeFields = (opts: {
       return next(new AppError("File upload failed", 400));
     });
   };
+
+  return handler;
 };
 
 // Images: keep memory uploads small (server-side compression + upload)
@@ -89,4 +94,3 @@ export const uploadAnyMedia = (
     maxBytes: opts?.maxBytes ?? 10 * 1024 * 1024,
     allowedMimes: new Set([...imageMimes, ...videoMimes]),
   });
-

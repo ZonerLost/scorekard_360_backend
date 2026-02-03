@@ -5,6 +5,7 @@ import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { membershipService } from "./membership.service";
 import { notificationService } from "../notifications/notification.service";
+import { singleParam } from "../../utils/express.utils";
 import type { MembershipTier } from "../user/user.model";
 import type {
   AdminCreatePlanInput,
@@ -128,7 +129,7 @@ export const adminCreatePlan = asyncHandler(
 // ADMIN – update plan
 export const adminUpdatePlan = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const planId = req.params.id;
+    const planId = singleParam(req.params.id);
     const updates = req.body as AdminUpdatePlanInput;
 
     const plan = await membershipService.updatePlan(planId, updates);

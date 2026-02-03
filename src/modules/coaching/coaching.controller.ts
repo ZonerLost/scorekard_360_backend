@@ -11,6 +11,7 @@ import type { AuthRequest } from "../../middlewares/auth.middleware";
 import { notificationService } from "../notifications/notification.service";
 import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
 import { compressImage } from "../../utils/media.utils";
+import { singleParam } from "../../utils/express.utils";
 
 // ---------- FOUNDERS ----------
 
@@ -25,7 +26,8 @@ export const getPublicFounders = asyncHandler(
 // GET /api/coaching/founders/:slug
 export const getFounderBySlug = asyncHandler(
   async (req: Request, res: Response) => {
-    const founder = await coachingService.getFounderBySlug(req.params.slug);
+    const slug = singleParam(req.params.slug);
+    const founder = await coachingService.getFounderBySlug(slug);
     res.json(successResponse(founder, "Founder profile fetched"));
   }
 );
@@ -62,8 +64,9 @@ export const getCoachingContentDetails = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const contentId = singleParam(req.params.id);
     const content = await coachingService.getContentForUserById(
-      req.params.id,
+      contentId,
       req.user.membershipTier
     );
 
@@ -107,8 +110,9 @@ export const getCoachingSessionDetails = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const sessionId = singleParam(req.params.id);
     const session = await coachingService.getSessionForUserById(
-      req.params.id,
+      sessionId,
       req.user.membershipTier
     );
 
@@ -121,8 +125,9 @@ export const bookCoachingSession = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const sessionId = singleParam(req.params.id);
     const booking = await coachingService.bookSessionForUser(
-      req.params.id,
+      sessionId,
       req.user.id,
       req.user.membershipTier
     );
@@ -132,7 +137,6 @@ export const bookCoachingSession = asyncHandler(
       .json(successResponse(booking, "Coaching session booked successfully"));
 
     const userId = req.user.id;
-    const sessionId = req.params.id;
     const membershipTier = req.user.membershipTier;
 
     setImmediate(() => {
@@ -224,9 +228,10 @@ export const adminCreateFounder = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const payload: any = { ...req.body };
 
-    const files = (req as any).files as
-      | Record<string, Express.Multer.File[]>
-      | undefined;
+    const files =
+      req.files && !Array.isArray(req.files)
+        ? (req.files as Record<string, Express.Multer.File[]>)
+        : undefined;
     const avatarFile = files?.avatar?.[0];
     const heroFile = files?.heroImage?.[0];
 
@@ -279,10 +284,12 @@ export const adminCreateFounder = asyncHandler(
 export const adminUpdateFounder = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const updates: any = { ...req.body };
+    const founderId = singleParam(req.params.id);
 
-    const files = (req as any).files as
-      | Record<string, Express.Multer.File[]>
-      | undefined;
+    const files =
+      req.files && !Array.isArray(req.files)
+        ? (req.files as Record<string, Express.Multer.File[]>)
+        : undefined;
     const avatarFile = files?.avatar?.[0];
     const heroFile = files?.heroImage?.[0];
 
@@ -295,7 +302,7 @@ export const adminUpdateFounder = asyncHandler(
         folder: "founders/avatars",
         originalName: originalWithWebp,
         userId: req.user.id,
-        entityId: req.params.id,
+        entityId: founderId,
       });
       const uploaded = await uploadBufferToS3({
         buffer: compressed.buffer,
@@ -316,7 +323,7 @@ export const adminUpdateFounder = asyncHandler(
         folder: "founders/hero",
         originalName: originalWithWebp,
         userId: req.user.id,
-        entityId: req.params.id,
+        entityId: founderId,
       });
       const uploaded = await uploadBufferToS3({
         buffer: compressed.buffer,
@@ -329,7 +336,7 @@ export const adminUpdateFounder = asyncHandler(
     }
 
     const founder = await coachingService.adminUpdateFounder(
-      req.params.id,
+      founderId,
       updates
     );
     res.json(successResponse(founder, "Founder updated"));
@@ -338,7 +345,8 @@ export const adminUpdateFounder = asyncHandler(
 
 export const adminDeleteFounder = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const result = await coachingService.adminDeleteFounder(req.params.id);
+    const founderId = singleParam(req.params.id);
+    const result = await coachingService.adminDeleteFounder(founderId);
     res.json(successResponse(result, "Founder deleted"));
   }
 );
@@ -372,7 +380,7 @@ export const adminCreateContent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const payload: any = { ...req.body };
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       if (!req.user) throw new AppError("Unauthorized", 401);
       const compressed = await compressImage(file.buffer, file.mimetype);
@@ -402,8 +410,9 @@ export const adminCreateContent = asyncHandler(
 export const adminUpdateContent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const updates: any = { ...req.body };
+    const contentId = singleParam(req.params.id);
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       if (!req.user) throw new AppError("Unauthorized", 401);
       const compressed = await compressImage(file.buffer, file.mimetype);
@@ -413,7 +422,7 @@ export const adminUpdateContent = asyncHandler(
         folder: "coaching/thumbnails",
         originalName: originalWithWebp,
         userId: req.user.id,
-        entityId: req.params.id,
+        entityId: contentId,
       });
       const uploaded = await uploadBufferToS3({
         buffer: compressed.buffer,
@@ -426,7 +435,7 @@ export const adminUpdateContent = asyncHandler(
     }
 
     const content = await coachingService.adminUpdateContent(
-      req.params.id,
+      contentId,
       updates
     );
     res.json(successResponse(content, "Coaching content updated"));
@@ -435,7 +444,8 @@ export const adminUpdateContent = asyncHandler(
 
 export const adminDeleteContent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const result = await coachingService.adminDeleteContent(req.params.id);
+    const contentId = singleParam(req.params.id);
+    const result = await coachingService.adminDeleteContent(contentId);
     res.json(successResponse(result, "Coaching content deleted"));
   }
 );
@@ -479,8 +489,9 @@ export const adminCreateSession = asyncHandler(
 // PUT /api/coaching/admin/sessions/:id
 export const adminUpdateSession = asyncHandler(
   async (req: AuthRequest, res: Response) => {
+    const sessionId = singleParam(req.params.id);
     const session = await coachingService.adminUpdateSession(
-      req.params.id,
+      sessionId,
       req.body
     );
     res.json(successResponse(session, "Coaching session updated"));

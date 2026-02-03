@@ -12,11 +12,15 @@ export const presignUpload = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
-    const { folder, fileName, contentType } = req.body as {
+    const { folder, fileName, contentType } = (req.body ?? {}) as {
       folder?: UploadFolder;
       fileName?: string;
       contentType?: string;
     };
+
+    if (!folder || !fileName || !contentType) {
+      throw new AppError("folder, fileName and contentType are required", 400);
+    }
 
     const result = await uploadsService.presignPut({
       folder: folder as UploadFolder,
@@ -33,12 +37,12 @@ export const uploadImage = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
-    const folder = String((req.body as any).folder || "") as UploadFolder;
+    const folder = String(((req.body ?? {}) as any).folder || "") as UploadFolder;
     if (!ALLOWED_UPLOAD_FOLDERS.includes(folder)) {
       throw new AppError("Invalid upload folder", 400);
     }
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (!file) {
       throw new AppError("file is required", 400);
     }
@@ -73,4 +77,3 @@ export const uploadImage = asyncHandler(
     );
   }
 );
-

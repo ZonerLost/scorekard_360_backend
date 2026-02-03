@@ -5,6 +5,7 @@ import { successResponse } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { notificationService } from "./notification.service";
+import { singleParam } from "../../utils/express.utils";
 import type {
   AdminBroadcastInput,
   CreateNotificationInput,
@@ -70,7 +71,7 @@ export const markMyNotificationRead = asyncHandler(
       throw new AppError("Unauthorized", 401);
     }
 
-    const { id } = req.params;
+    const id = singleParam(req.params.id);
     if (!mongoose.isValidObjectId(id)) {
       throw new AppError("Invalid notification id", 400);
     }
@@ -101,7 +102,7 @@ export const deleteMyNotification = asyncHandler(
       throw new AppError("Unauthorized", 401);
     }
 
-    const { id } = req.params;
+    const id = singleParam(req.params.id);
     if (!mongoose.isValidObjectId(id)) {
       throw new AppError("Invalid notification id", 400);
     }
@@ -161,7 +162,7 @@ export const adminGetNotifications = asyncHandler(
 
 export const adminSendNotificationToUser = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const { userId } = req.params;
+    const userId = singleParam(req.params.userId);
 
     if (!mongoose.isValidObjectId(userId)) {
       throw new AppError("Invalid userId", 400);

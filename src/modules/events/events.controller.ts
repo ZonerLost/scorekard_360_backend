@@ -9,6 +9,7 @@ import type { MembershipTier } from "../user/user.model";
 import { notificationService } from "../notifications/notification.service";
 import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
 import { compressImage } from "../../utils/media.utils";
+import { singleParam } from "../../utils/express.utils";
 
 const parseBool = (v: unknown): boolean | undefined => {
   if (typeof v === "boolean") return v;
@@ -96,8 +97,9 @@ export const getEventDetails = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const eventId = singleParam(req.params.id);
     const event = await eventsService.getEventByIdForUser(
-      req.params.id,
+      eventId,
       req.user.membershipTier as MembershipTier
     );
 
@@ -110,6 +112,7 @@ export const rsvpToEvent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const eventId = singleParam(req.params.id);
     const status = req.body.status as RSVPStatus | undefined;
     const remindersEnabled =
       typeof req.body.remindersEnabled === "boolean"
@@ -121,7 +124,7 @@ export const rsvpToEvent = asyncHandler(
     }
 
     const rsvp = await eventsService.rsvpToEvent(
-      req.params.id,
+      eventId,
       req.user.id,
       status,
       remindersEnabled,
@@ -131,7 +134,6 @@ export const rsvpToEvent = asyncHandler(
     res.status(201).json(successResponse(rsvp, "RSVP saved"));
 
     const userId = req.user.id;
-    const eventId = req.params.id;
     setImmediate(() => {
       const eventPromise = eventsService.adminGetEventById(eventId);
 
@@ -279,7 +281,7 @@ export const adminCreateEvent = asyncHandler(
       );
     }
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       const compressed = await compressImage(file.buffer, file.mimetype);
       const originalWithWebp =
@@ -343,6 +345,7 @@ export const adminCreateEvent = asyncHandler(
 export const adminUpdateEvent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const updates: any = { ...req.body };
+    const eventParamId = singleParam(req.params.id);
 
     if (updates.startAt) updates.startAt = new Date(updates.startAt);
     if (updates.endAt) updates.endAt = new Date(updates.endAt);
@@ -352,7 +355,7 @@ export const adminUpdateEvent = asyncHandler(
     if (updates.capacity !== undefined) updates.capacity = parseNum(updates.capacity);
     if (updates.tags !== undefined) updates.tags = parseStringArray(updates.tags);
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       if (!req.user) throw new AppError("Unauthorized", 401);
 
@@ -364,7 +367,7 @@ export const adminUpdateEvent = asyncHandler(
         folder: "events/covers",
         originalName: originalWithWebp,
         userId: req.user.id,
-        entityId: req.params.id,
+        entityId: eventParamId,
       });
 
       const uploaded = await uploadBufferToS3({
@@ -378,7 +381,7 @@ export const adminUpdateEvent = asyncHandler(
       updates.coverImageKey = uploaded.key;
     }
 
-    const event = await eventsService.adminUpdateEvent(req.params.id, updates);
+    const event = await eventsService.adminUpdateEvent(eventParamId, updates);
     res.json(successResponse(event, "Event updated"));
 
     const eventId = event._id.toString();
@@ -400,16 +403,16 @@ export const adminUpdateEvent = asyncHandler(
 
 export const adminDeleteEvent = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const result = await eventsService.adminDeleteEvent(req.params.id);
+    const eventId = singleParam(req.params.id);
+    const result = await eventsService.adminDeleteEvent(eventId);
     res.json(successResponse(result, "Event deleted"));
   }
 );
 
 // GET /api/events/admin/:id
 export const adminGetEventById = asyncHandler(
-  async (_req: AuthRequest, res: Response) => {
-    // req.params.id is taken from route definition; use _req to avoid TS unused error
-    const eventId = (_req as any).params.id as string;
+  async (req: AuthRequest, res: Response) => {
+    const eventId = singleParam(req.params.id);
     const event = await eventsService.adminGetEventById(eventId);
     res.json(successResponse(event, "Admin: event fetched"));
   }
@@ -420,9 +423,10 @@ export const adminGetEventRsvps = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 50;
+    const eventId = singleParam(req.params.id);
 
     const result = await eventsService.adminGetEventRsvps(
-      req.params.id,
+      eventId,
       page,
       limit
     );

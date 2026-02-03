@@ -45,8 +45,8 @@ export const createApp = () => {
     express.raw({ type: "application/json" }),
     stripeWebhookHandler
   );
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json({ limit: "2mb" }));
+  app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
   app.get("/health", (req, res) => {
     res.json({ status: "ok", uptime: process.uptime() });

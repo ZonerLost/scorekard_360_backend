@@ -9,6 +9,7 @@ import type { AuthRequest } from "../../middlewares/auth.middleware";
 import { notificationService } from "../notifications/notification.service";
 import { buildS3Key, uploadBufferToS3 } from "../../utils/s3.utils";
 import { compressImage } from "../../utils/media.utils";
+import { singleParam } from "../../utils/express.utils";
 
 // ---------- PUBLIC ----------
 
@@ -92,8 +93,9 @@ export const getOfferDetails = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const offerId = singleParam(req.params.id);
     const offer = await discountsService.getOfferForUserById(
-      req.params.id,
+      offerId,
       req.user.membershipTier
     );
 
@@ -106,8 +108,9 @@ export const redeemOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     if (!req.user) throw new AppError("Unauthorized", 401);
 
+    const offerId = singleParam(req.params.id);
     const data = await discountsService.redeemOfferForUser(
-      req.params.id,
+      offerId,
       req.user.id,
       req.user.membershipTier
     );
@@ -115,7 +118,7 @@ export const redeemOffer = asyncHandler(
     res.status(201).json(successResponse(data, "Discount offer redeemed"));
 
     const userId = req.user.id;
-    const offerId = data.offerId;
+    const redeemedOfferId = data.offerId;
     setImmediate(() => {
       notificationService.fireAndForget(
         notificationService.notifyUser(
@@ -125,12 +128,12 @@ export const redeemOffer = asyncHandler(
             level: "success",
             title: "Offer redeemed",
             message: `You redeemed "${data.title}" at ${data.merchantName}.`,
-            data: { offerId, merchantName: data.merchantName, title: data.title },
-            dedupeKey: `discount:redeem:${userId}:${offerId}`,
+            data: { offerId: redeemedOfferId, merchantName: data.merchantName, title: data.title },
+            dedupeKey: `discount:redeem:${userId}:${redeemedOfferId}`,
           },
           { ignoreDuplicate: true }
         ),
-        `discount:redeem:${userId}:${offerId}`
+        `discount:redeem:${userId}:${redeemedOfferId}`
       );
 
       notificationService.fireAndForget(
@@ -139,10 +142,10 @@ export const redeemOffer = asyncHandler(
           level: "info",
           title: "Offer redeemed",
           message: `Offer redeemed • userId: ${userId} • ${data.merchantName} — ${data.title}`,
-          data: { userId, offerId, merchantName: data.merchantName, title: data.title },
-          dedupeKey: `admin:discount:redeem:${userId}:${offerId}`,
+          data: { userId, offerId: redeemedOfferId, merchantName: data.merchantName, title: data.title },
+          dedupeKey: `admin:discount:redeem:${userId}:${redeemedOfferId}`,
         }),
-        `admin:discount:redeem:${userId}:${offerId}`
+        `admin:discount:redeem:${userId}:${redeemedOfferId}`
       );
     });
   }
@@ -176,7 +179,7 @@ export const adminCreateOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const payload: any = { ...req.body };
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       if (!req.user) throw new AppError("Unauthorized", 401);
       const compressed = await compressImage(file.buffer, file.mimetype);
@@ -208,7 +211,8 @@ export const adminCreateOffer = asyncHandler(
 // GET /api/discounts/admin/offers/:id
 export const adminGetOfferById = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const offer = await discountsService.adminGetOfferById(req.params.id);
+    const offerId = singleParam(req.params.id);
+    const offer = await discountsService.adminGetOfferById(offerId);
     res.json(successResponse(offer, "Admin: discount offer fetched"));
   }
 );
@@ -217,8 +221,9 @@ export const adminGetOfferById = asyncHandler(
 export const adminUpdateOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const updates: any = { ...req.body };
+    const offerId = singleParam(req.params.id);
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (file) {
       if (!req.user) throw new AppError("Unauthorized", 401);
       const compressed = await compressImage(file.buffer, file.mimetype);
@@ -229,7 +234,7 @@ export const adminUpdateOffer = asyncHandler(
         folder: "discounts/qr",
         originalName: originalWithWebp,
         userId: req.user.id,
-        entityId: req.params.id,
+        entityId: offerId,
       });
 
       const uploaded = await uploadBufferToS3({
@@ -244,7 +249,7 @@ export const adminUpdateOffer = asyncHandler(
     }
 
     const offer = await discountsService.adminUpdateOffer(
-      req.params.id,
+      offerId,
       updates
     );
     res.json(successResponse(offer, "Admin: discount offer updated"));
@@ -253,7 +258,8 @@ export const adminUpdateOffer = asyncHandler(
 
 export const adminDeleteOffer = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const result = await discountsService.adminDeleteOffer(req.params.id);
+    const offerId = singleParam(req.params.id);
+    const result = await discountsService.adminDeleteOffer(offerId);
     res.json(successResponse(result, "Admin: discount offer deleted"));
   }
 );

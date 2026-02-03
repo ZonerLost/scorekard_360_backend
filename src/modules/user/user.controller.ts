@@ -6,6 +6,7 @@ import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { uploadBufferToS3, buildS3Key } from "../../utils/s3.utils";
 import { compressImage } from "../../utils/media.utils";
+import { singleParam } from "../../utils/express.utils";
 import type {
   MembershipTier,
   UserRole,
@@ -55,7 +56,7 @@ export const updateMyAvatar = asyncHandler(
       throw new AppError("Unauthorized", 401);
     }
 
-    const file = (req as any).file as Express.Multer.File | undefined;
+    const file = req.file;
     if (!file) {
       throw new AppError("avatar file is required", 400);
     }
@@ -197,7 +198,8 @@ export const listUsers = asyncHandler(
 
 export const getUserById = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const user = await userService.getById(req.params.id);
+    const userId = singleParam(req.params.id);
+    const user = await userService.getById(userId);
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -215,7 +217,7 @@ export const updateUserMembership = asyncHandler(
     }
 
     const user = await userService.updateMembership(
-      req.params.id,
+      singleParam(req.params.id),
       membershipTier
     );
     if (!user) {

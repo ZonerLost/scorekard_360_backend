@@ -5,6 +5,7 @@ import { AppError } from "../../utils/AppError";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { brokerService } from "./broker.service";
 import { notificationService } from "../notifications/notification.service";
+import { singleParam } from "../../utils/express.utils";
 import type { BrokerStatus } from "./broker.model";
 import type {
   AdminListBrokersQuery,
@@ -127,7 +128,8 @@ export const adminListBrokers = asyncHandler(
 // ADMIN – get broker by id
 export const adminGetBrokerById = asyncHandler(
   async (req: AuthRequest, res: Response) => {
-    const broker = await brokerService.adminGetBrokerById(req.params.id);
+    const brokerId = singleParam(req.params.id);
+    const broker = await brokerService.adminGetBrokerById(brokerId);
     if (!broker) {
       throw new AppError("Broker not found", 404);
     }
@@ -139,13 +141,14 @@ export const adminGetBrokerById = asyncHandler(
 export const adminUpdateBrokerStatus = asyncHandler(
   async (req: AuthRequest, res: Response) => {
     const { status } = req.body as AdminUpdateBrokerStatusInput;
+    const brokerId = singleParam(req.params.id);
 
     if (!status || !["pending", "approved", "suspended"].includes(status)) {
       throw new AppError("Invalid broker status", 400);
     }
 
     const broker = await brokerService.adminUpdateBrokerStatus(
-      req.params.id,
+      brokerId,
       status
     );
     res.json(successResponse(broker, "Admin: broker status updated"));
