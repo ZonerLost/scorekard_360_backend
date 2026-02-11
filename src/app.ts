@@ -37,13 +37,13 @@ export const createApp = () => {
     cors({
       origin: "*",
       credentials: false,
-    })
+    }),
   );
   app.use(morgan(env.nodeEnv === "development" ? "dev" : "combined"));
   app.post(
     "/api/webhooks/stripe",
     express.raw({ type: "application/json" }),
-    stripeWebhookHandler
+    stripeWebhookHandler,
   );
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true, limit: "2mb" }));
@@ -54,6 +54,14 @@ export const createApp = () => {
 
   app.get("/api", (req, res) => {
     res.json({ ok: true });
+  });
+
+  app.get("/debug/env", (req, res) => {
+    res.json({
+      hasMongoUri: Boolean(process.env.MONGO_URI),
+      mongoUriLength: process.env.MONGO_URI ? process.env.MONGO_URI.length : 0,
+      nodeEnv: process.env.NODE_ENV,
+    });
   });
 
   app.get("/", (req, res) => {
